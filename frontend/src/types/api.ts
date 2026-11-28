@@ -1,3 +1,4 @@
+// Field names intentionally match contracts/openapi.yaml.
 export type LanguageCode =
   | "fr"
   | "ar"
@@ -21,38 +22,20 @@ export type Intent =
 export interface SourceReference {
   title: string;
   reference: string;
-  url?: string;
+  url?: string | null;
 }
-
 export interface LotResult {
-  id: number;
-  zoneId: string;
-  zoneName: string;
-  lotNumber?: string;
-  surfaceM2: number;
-  pricePerM2?: number;
-  status: string;
-  latitude?: number;
-  longitude?: number;
-  reasons: string[];
+  id: number; zone_id: string; zone_name: string; lot_number?: string | null;
+  surface_m2: number; price_per_m2?: number | null; status: string;
+  latitude?: number | null; longitude?: number | null; reasons: string[];
 }
-
 export interface ChatRequest {
-  message: string;
-  language?: LanguageCode;
-  history: Array<{ role: "user" | "assistant"; content: string }>;
-  context?: {
-    zoneId?: string;
-    lotId?: number;
-  };
+  message: string; language?: LanguageCode | null;
+  history: Array<{ role: 'user' | 'assistant'; content: string }>;
+  context?: { zone_id?: string | null; lot_id?: number | null } | null;
 }
-
 export interface ChatResponse {
-  message: string;
-  language: LanguageCode;
-  intent: Intent;
-  results: LotResult[];
-  sources: SourceReference[];
-  degradedMode: boolean;
+  message: string; language: LanguageCode; intent: Intent;
+  results: LotResult[]; sources: SourceReference[]; degraded_mode: boolean;
 }
-
+export interface SearchCriteria { region: string; min_surface: number | null; max_price: number | null; }

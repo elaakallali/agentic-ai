@@ -17,6 +17,8 @@ htmlcov/
 node_modules/
 dist/
 .vite/
+.angular/
+out-tsc/
 coverage/
 
 # IDE and OS
@@ -43,3 +45,10 @@ database/dumps/*
 *.xlsx
 *.mp4
 
+
+# Downloaded local model weights
+backend/models/
+
+# Touhemi originals, source material and local SQLite store
+data/touhemi/*
+!data/touhemi/README.md
