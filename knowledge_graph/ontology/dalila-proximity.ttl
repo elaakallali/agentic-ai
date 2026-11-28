@@ -1,0 +1,254 @@
+
+@prefix afi: <https://afi.nat.tn/ontology/dalila#> .
+@prefix prox: <https://afi.nat.tn/ontology/dalila-proximity#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# PROXIMITY ONTOLOGY
+#################################################################
+
+<https://afi.nat.tn/ontology/dalila-proximity>
+    a owl:Ontology ;
+    owl:imports <https://afi.nat.tn/ontology/dalila> ;
+    rdfs:label "Dalila Proximity Ontology"@en ;
+    rdfs:label "Ontologie de proximité de Dalila"@fr .
+
+#################################################################
+# CLASSES
+#################################################################
+
+# Represents a proximity record from zone_commodites.
+# Its precise business category is not inferred from com_id.
+
+prox:ZoneCommodity
+    a owl:Class ;
+    rdfs:subClassOf afi:ProximityFeature ;
+    rdfs:label "Zone commodity"@en ;
+    rdfs:label "Commodité de zone"@fr .
+
+#################################################################
+# OBJECT PROPERTIES
+#################################################################
+
+# Industrial zone -> zone commodity
+
+prox:hasZoneCommodity
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf afi:hasNearbyFeature ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range prox:ZoneCommodity ;
+    rdfs:label "has zone commodity"@en ;
+    rdfs:label "possède une commodité de zone"@fr .
+
+# Industrial zone -> nearby service
+
+prox:hasNearbyService
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf afi:hasNearbyFeature ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range afi:NearbyService ;
+    rdfs:label "has nearby service"@en ;
+    rdfs:label "possède un service à proximité"@fr .
+
+#################################################################
+# ZONE COMMODITY DATATYPE PROPERTIES
+#################################################################
+
+# Source: zone_commodites.id
+
+prox:commodityRecordId
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:integer ;
+    rdfs:label "commodity record identifier"@en ;
+    rdfs:label "identifiant de l'enregistrement de commodité"@fr .
+
+# Source: zone_commodites.code_zone
+# Preserve the original zone reference.
+
+prox:commoditySourceZoneCode
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:integer ;
+    rdfs:label "commodity source zone code"@en ;
+    rdfs:label "code zone source de la commodité"@fr .
+
+# Source: zone_commodites.com_id
+# Internal code; official dictionary not yet available.
+
+prox:commodityCode
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:integer ;
+    rdfs:label "commodity code"@en ;
+    rdfs:label "code de commodité"@fr .
+
+# Source: zone_commodites.zc_libelle_arabe
+
+prox:commodityNameAr
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:string ;
+    rdfs:label "commodity Arabic label"@en ;
+    rdfs:label "libellé arabe de la commodité"@fr .
+
+# Source: zone_commodites.zc_libelle_francais
+
+prox:commodityNameFr
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:string ;
+    rdfs:label "commodity French label"@en ;
+    rdfs:label "libellé français de la commodité"@fr .
+
+# Source: zone_commodites.zc_distance
+
+prox:commodityDistance
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "commodity distance"@en ;
+    rdfs:label "distance de la commodité"@fr .
+
+# Source: zone_commodites.zc_unite
+
+prox:commodityDistanceUnit
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:string ;
+    rdfs:label "commodity distance unit"@en ;
+    rdfs:label "unité de distance de la commodité"@fr .
+
+# Source: zone_commodites.value
+# Preserve the original display value.
+
+prox:commodityDisplayValue
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:string ;
+    rdfs:label "commodity display value"@en ;
+    rdfs:label "valeur affichée de la commodité"@fr .
+
+# Source: zone_commodites.created_at
+
+prox:commodityCreatedAt
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "commodity creation timestamp"@en ;
+    rdfs:label "date de création de la commodité"@fr .
+
+# Source: zone_commodites.updated_at
+
+prox:commodityUpdatedAt
+    a owl:DatatypeProperty ;
+    rdfs:domain prox:ZoneCommodity ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "commodity update timestamp"@en ;
+    rdfs:label "date de mise à jour de la commodité"@fr .
+
+#################################################################
+# NEARBY SERVICE DATATYPE PROPERTIES
+#################################################################
+
+# Source: zone_services.id
+
+prox:serviceRecordId
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:label "service record identifier"@en ;
+    rdfs:label "identifiant de l'enregistrement du service"@fr .
+
+# Source: zone_services.code_zone
+
+prox:serviceSourceZoneCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:integer ;
+    rdfs:label "service source zone code"@en ;
+    rdfs:label "code zone source du service"@fr .
+
+# Source: zone_services.categorie
+
+prox:serviceCategory
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:string ;
+    rdfs:label "service category"@en ;
+    rdfs:label "catégorie du service"@fr .
+
+# Source: zone_services.nom
+
+prox:serviceName
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:string ;
+    rdfs:label "service name"@en ;
+    rdfs:label "nom du service"@fr .
+
+# Source: zone_services.lat
+
+prox:serviceLatitude
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "service latitude"@en ;
+    rdfs:label "latitude du service"@fr .
+
+# Source: zone_services.lng
+
+prox:serviceLongitude
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "service longitude"@en ;
+    rdfs:label "longitude du service"@fr .
+
+# Source: zone_services.distance_km
+
+prox:serviceDistanceKm
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "service distance in kilometers"@en ;
+    rdfs:label "distance du service en kilomètres"@fr .
+
+# Source: zone_services.source
+
+prox:serviceSource
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:string ;
+    rdfs:label "service data source"@en ;
+    rdfs:label "source des données du service"@fr .
+
+# Source: zone_services.manuel
+
+prox:serviceManualFlag
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "manually entered service flag"@en ;
+    rdfs:label "indicateur de saisie manuelle du service"@fr .
+
+# Source: zone_services.created_at
+
+prox:serviceCreatedAt
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "service creation timestamp"@en ;
+    rdfs:label "date de création du service"@fr .
+
+# Source: zone_services.updated_at
+
+prox:serviceUpdatedAt
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:NearbyService ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "service update timestamp"@en ;
+    rdfs:label "date de mise à jour du service"@fr .

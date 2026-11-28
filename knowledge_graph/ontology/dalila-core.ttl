@@ -1,0 +1,144 @@
+
+@prefix afi: <https://afi.nat.tn/ontology/dalila#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ==========================================
+# DALILA CORE ONTOLOGY
+# Version: 0.1.0
+# ==========================================
+
+<https://afi.nat.tn/ontology/dalila>
+    a owl:Ontology ;
+    rdfs:label "Dalila Core Ontology"@en ;
+    rdfs:label "Ontologie centrale de Dalila"@fr ;
+    owl:versionInfo "0.1.0" .
+
+# ==========================================
+# 1. CORE CLASSES
+# ==========================================
+
+afi:Place a owl:Class ;
+    rdfs:label "Place"@en ;
+    rdfs:label "Lieu"@fr .
+
+afi:IndustrialZone a owl:Class ;
+    rdfs:subClassOf afi:Place ;
+    rdfs:label "Industrial zone"@en ;
+    rdfs:label "Zone industrielle"@fr .
+
+afi:Governorate a owl:Class ;
+    rdfs:subClassOf afi:Place ;
+    rdfs:label "Governorate"@en ;
+    rdfs:label "Gouvernorat"@fr .
+
+afi:Lot a owl:Class ;
+    rdfs:label "Industrial lot"@en ;
+    rdfs:label "Lot industriel"@fr .
+
+afi:ActivitySector a owl:Class ;
+    rdfs:label "Activity sector"@en ;
+    rdfs:label "Secteur d'activité"@fr .
+
+afi:ProximityFeature a owl:Class ;
+    rdfs:label "Proximity feature"@en ;
+    rdfs:label "Équipement de proximité"@fr .
+
+afi:Amenity a owl:Class ;
+    rdfs:subClassOf afi:ProximityFeature ;
+    rdfs:label "Amenity"@en ;
+    rdfs:label "Commodité"@fr .
+
+afi:NearbyService a owl:Class ;
+    rdfs:subClassOf afi:ProximityFeature ;
+    rdfs:label "Nearby service"@en ;
+    rdfs:label "Service de proximité"@fr .
+
+afi:Procedure a owl:Class ;
+    rdfs:label "Administrative procedure"@en ;
+    rdfs:label "Démarche administrative"@fr .
+
+afi:Incentive a owl:Class ;
+    rdfs:label "Investment incentive"@en ;
+    rdfs:label "Incitation à l'investissement"@fr .
+
+afi:Organization a owl:Class ;
+    rdfs:label "Organization"@en ;
+    rdfs:label "Organisme"@fr .
+
+afi:InvestmentProject a owl:Class ;
+    rdfs:label "Investment project"@en ;
+    rdfs:label "Projet d'investissement"@fr .
+
+afi:AFIService a owl:Class ;
+    rdfs:label "AFI service"@en ;
+    rdfs:label "Service AFI"@fr .
+
+# ==========================================
+# 2. SUPPORTING CLASSES
+# ==========================================
+
+afi:Conversation a owl:Class .
+
+afi:InvestorNeed a owl:Class .
+
+afi:InvestorReport a owl:Class .
+
+afi:KnowledgeEntry a owl:Class .
+
+afi:SourceDocument a owl:Class .
+
+# ==========================================
+# 3. OBJECT PROPERTIES
+# Relationships between entities
+# ==========================================
+
+afi:containsLot a owl:ObjectProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range afi:Lot .
+
+afi:locatedIn a owl:ObjectProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range afi:Governorate .
+
+afi:hasNearbyFeature a owl:ObjectProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range afi:ProximityFeature .
+
+afi:belongsToSector a owl:ObjectProperty ;
+    rdfs:domain afi:InvestmentProject ;
+    rdfs:range afi:ActivitySector .
+
+afi:considersZone a owl:ObjectProperty ;
+    rdfs:domain afi:InvestmentProject ;
+    rdfs:range afi:IndustrialZone .
+
+afi:requiresProcedure a owl:ObjectProperty ;
+    rdfs:domain afi:InvestmentProject ;
+    rdfs:range afi:Procedure .
+
+afi:mayBenefitFrom a owl:ObjectProperty ;
+    rdfs:domain afi:InvestmentProject ;
+    rdfs:range afi:Incentive .
+
+afi:handledBy a owl:ObjectProperty ;
+    rdfs:domain afi:Procedure ;
+    rdfs:range afi:Organization .
+
+afi:providesService a owl:ObjectProperty ;
+    rdfs:domain afi:Organization ;
+    rdfs:range afi:AFIService .
+
+afi:hasNeed a owl:ObjectProperty ;
+    rdfs:domain afi:Conversation ;
+    rdfs:range afi:InvestorNeed .
+
+afi:hasReport a owl:ObjectProperty ;
+    rdfs:domain afi:Conversation ;
+    rdfs:range afi:InvestorReport .
+
+afi:supportedBy a owl:ObjectProperty ;
+    rdfs:domain afi:KnowledgeEntry ;
+    rdfs:range afi:SourceDocument .

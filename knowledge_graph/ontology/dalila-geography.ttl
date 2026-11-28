@@ -1,0 +1,441 @@
+
+@prefix afi: <https://afi.nat.tn/ontology/dalila#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# GEOGRAPHY ONTOLOGY
+#################################################################
+
+<https://afi.nat.tn/ontology/dalila-geography>
+    a owl:Ontology ;
+    owl:imports <https://afi.nat.tn/ontology/dalila> ;
+    rdfs:label "Dalila Geography Ontology"@en ;
+    rdfs:label "Ontologie géographique de Dalila"@fr .
+
+#################################################################
+# GEOGRAPHIC OBJECT PROPERTIES
+#################################################################
+
+# An industrial zone contains lots.
+
+afi:containsLot
+    a owl:ObjectProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range afi:Lot ;
+    rdfs:label "contains lot"@en ;
+    rdfs:label "contient un lot"@fr .
+
+# An industrial zone is located in a governorate.
+
+afi:locatedIn
+    a owl:ObjectProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range afi:Governorate ;
+    rdfs:label "located in"@en ;
+    rdfs:label "située dans"@fr .
+
+#################################################################
+# INDUSTRIAL ZONE DATATYPE PROPERTIES
+#################################################################
+
+# Source: zones.code_zone
+# Preserved as a string to maintain identifier compatibility.
+
+afi:zoneCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:string ;
+    rdfs:label "zone code"@en ;
+    rdfs:label "code de zone"@fr .
+
+# Source: zones.zone_libelle_arabe
+
+afi:zoneNameAr
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range rdf:langString ;
+    rdfs:label "Arabic zone name"@en ;
+    rdfs:label "nom arabe de la zone"@fr .
+
+# Source: zones.zone_libelle_francais
+
+afi:zoneNameFr
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range rdf:langString ;
+    rdfs:label "French zone name"@en ;
+    rdfs:label "nom français de la zone"@fr .
+
+# Source: zones.gouv_id
+
+afi:governorateCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:integer ;
+    rdfs:label "governorate code"@en ;
+    rdfs:label "code du gouvernorat"@fr .
+
+# Source: zones.zone_sup_total
+
+afi:totalArea
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:integer ;
+    rdfs:label "total area"@en ;
+    rdfs:label "superficie totale"@fr .
+
+# Source: zones.zone_sup_amenager
+
+afi:developedArea
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:integer ;
+    rdfs:label "developed area"@en ;
+    rdfs:label "superficie aménagée"@fr .
+
+# Source: zones.prixunitaire
+
+afi:unitPrice
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:integer ;
+    rdfs:label "unit price"@en ;
+    rdfs:label "prix unitaire"@fr .
+
+# Source: zones.zone_long
+# Source SQL type: VARCHAR(20)
+
+afi:longitude
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:string ;
+    rdfs:label "longitude"@en ;
+    rdfs:label "longitude"@fr .
+
+# Source: zones.zone_lat
+# Source SQL type: VARCHAR(20)
+
+afi:latitude
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:string ;
+    rdfs:label "latitude"@en ;
+    rdfs:label "latitude"@fr .
+
+#################################################################
+# LOT DATATYPE PROPERTIES
+#################################################################
+
+# Source: lots.LOT_ID
+
+afi:lotId
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot identifier"@en ;
+    rdfs:label "identifiant du lot"@fr .
+
+# Source: lots.ZONE_ID
+# Preserve the original source value, including unmatched identifiers.
+
+afi:sourceZoneCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:string ;
+    rdfs:label "source zone code"@en ;
+    rdfs:label "code de zone source"@fr .
+
+# Source: lots.LOT_NUM
+
+afi:lotNumber
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:string ;
+    rdfs:label "lot number"@en ;
+    rdfs:label "numéro du lot"@fr .
+
+# Source: lots.LOT_SUP_LOTIS
+
+afi:subdivisionArea
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "subdivision area"@en ;
+    rdfs:label "superficie lotie"@fr .
+
+# Source: lots.LOT_SUP_VENDU
+
+afi:soldArea
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "sold area"@en ;
+    rdfs:label "superficie vendue"@fr .
+
+
+#################################################################
+# ADDITIONAL INDUSTRIAL ZONE DATATYPE PROPERTIES
+#################################################################
+
+# Source: zones.zone_devReg
+# Meaning is not assumed; preserve the source value.
+
+afi:zoneDevRegValue
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:integer ;
+    rdfs:label "zone development region value"@en ;
+    rdfs:label "valeur zone_devReg"@fr .
+
+# Source: zones.zone_type
+# Internal code; official code dictionary not yet available.
+
+afi:zoneTypeCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:integer ;
+    rdfs:label "zone type code"@en ;
+    rdfs:label "code type de zone"@fr .
+
+# Source: zones.niveau_id
+
+afi:zoneLevelId
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:integer ;
+    rdfs:label "zone level identifier"@en ;
+    rdfs:label "identifiant du niveau de zone"@fr .
+
+# Source: zones.dirreg_id
+
+afi:regionalDirectorateId
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:integer ;
+    rdfs:label "regional directorate identifier"@en ;
+    rdfs:label "identifiant de la direction régionale"@fr .
+
+# Source: zones.zone_prix_prive
+
+afi:zonePrivatePrice
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "private zone price"@en ;
+    rdfs:label "prix privé de la zone"@fr .
+
+# Source: zones.zone_prix_taux
+
+afi:zonePriceRate
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "zone price rate"@en ;
+    rdfs:label "taux de prix de la zone"@fr .
+
+# Source: zones.datecreation
+# SQL type: VARCHAR(4), preserved as a string.
+
+afi:zoneCreationYear
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:string ;
+    rdfs:label "zone creation year"@en ;
+    rdfs:label "année de création de la zone"@fr .
+
+# Source: zones.zone_show
+# Observed values in the dump: 0 and 1.
+
+afi:zoneVisibility
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "zone visibility flag"@en ;
+    rdfs:label "indicateur de visibilité de la zone"@fr .
+
+# Source: zones.zone_assainie
+# Observed values in the dump: 0 and 1.
+
+afi:zoneSanitized
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "zone sanitation flag"@en ;
+    rdfs:label "indicateur d'assainissement de la zone"@fr .
+
+# Source: zones.annee_assainissement
+# SQL type: VARCHAR(4).
+
+afi:sanitationYear
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:IndustrialZone ;
+    rdfs:range xsd:string ;
+    rdfs:label "sanitation year"@en ;
+    rdfs:label "année d'assainissement"@fr .
+
+#################################################################
+# ADDITIONAL LOT DATATYPE PROPERTIES
+#################################################################
+
+# Source: lots.LOT_NBR
+
+afi:lotNbr
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot NBR source value"@en ;
+    rdfs:label "valeur source LOT_NBR"@fr .
+
+# Source: lots.LOT_DOSSIER
+
+afi:lotDossier
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:string ;
+    rdfs:label "lot dossier"@en ;
+    rdfs:label "dossier du lot"@fr .
+
+# Source: lots.LOT_SUP_PIQ
+
+afi:lotPiqArea
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot PIQ area"@en ;
+    rdfs:label "superficie PIQ du lot"@fr .
+
+# Source: lots.LOT_NATURE
+# Internal code; official code dictionary not yet available.
+
+afi:lotNatureCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot nature code"@en ;
+    rdfs:label "code nature du lot"@fr .
+
+# Source: lots.LOT_ETAT_INIT
+# Internal code; official code dictionary not yet available.
+
+afi:lotInitialStateCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot initial state code"@en ;
+    rdfs:label "code état initial du lot"@fr .
+
+# Source: lots.LOT_ETAT
+# Internal code; official code dictionary not yet available.
+
+afi:lotStateCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot state code"@en ;
+    rdfs:label "code état du lot"@fr .
+
+# Source: lots.LOT_CONTRAT_DATE
+
+afi:lotContractDate
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:date ;
+    rdfs:label "lot contract date"@en ;
+    rdfs:label "date du contrat du lot"@fr .
+
+# Source: lots.LOT_CONTRAT_REF
+
+afi:lotContractReference
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:string ;
+    rdfs:label "lot contract reference"@en ;
+    rdfs:label "référence du contrat du lot"@fr .
+
+# Source: lots.LOT_PROMOTEUR
+
+afi:lotPromoter
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:string ;
+    rdfs:label "lot promoter source value"@en ;
+    rdfs:label "valeur source promoteur du lot"@fr .
+
+# Source: lots.LOT_INV_ID
+
+afi:lotInvestorId
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot investor identifier"@en ;
+    rdfs:label "identifiant investisseur du lot"@fr .
+
+# Source: lots.LOT_PROJET
+
+afi:lotProject
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:string ;
+    rdfs:label "lot project source value"@en ;
+    rdfs:label "valeur source projet du lot"@fr .
+
+# Source: lots.MAIN_LEVEE
+# Observed values in the dump: 0 and 1.
+# The business meaning of this flag is not inferred.
+
+afi:mainLeveeFlag
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "mainlevée flag"@en ;
+    rdfs:label "indicateur mainlevée"@fr .
+
+# Source: lots.MAIN_LEVEE_DATE
+
+afi:mainLeveeDate
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:date ;
+    rdfs:label "mainlevée date"@en ;
+    rdfs:label "date mainlevée"@fr .
+
+# Source: lots.LOT_VALID
+# Internal code; official code dictionary not yet available.
+
+afi:lotValidityCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot validity code"@en ;
+    rdfs:label "code validité du lot"@fr .
+
+# Source: lots.LOT_ETAPE
+# Internal code; official code dictionary not yet available.
+
+afi:lotStageCode
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot stage code"@en ;
+    rdfs:label "code étape du lot"@fr .
+
+# Source: lots.LOT_NUM_OTC
+
+afi:lotOtcNumber
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:string ;
+    rdfs:label "lot OTC number"@en ;
+    rdfs:label "numéro OTC du lot"@fr .
+
+# Source: lots.LOT_SUP_OTC
+
+afi:lotOtcArea
+    a owl:DatatypeProperty ;
+    rdfs:domain afi:Lot ;
+    rdfs:range xsd:integer ;
+    rdfs:label "lot OTC area"@en ;
+    rdfs:label "superficie OTC du lot"@fr .

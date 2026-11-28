@@ -12,6 +12,7 @@ __pycache__/
 .ruff_cache/
 htmlcov/
 .coverage
+.venv-windows/
 
 # Node
 node_modules/
@@ -45,10 +46,13 @@ database/dumps/*
 *.xlsx
 *.mp4
 
-
 # Downloaded local model weights
 backend/models/
 
 # Touhemi originals, source material and local SQLite store
 data/touhemi/*
 !data/touhemi/README.md
+
+# Generated Knowledge Graph artifacts
+knowledge_graph/data/generated/*.ttl
+knowledge_graph/data/generated/*.json

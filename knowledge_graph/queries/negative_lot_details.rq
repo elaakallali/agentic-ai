@@ -1,0 +1,38 @@
+PREFIX afi: <https://afi.nat.tn/ontology/dalila#>
+
+SELECT
+    ?lotId
+    ?zoneCode
+    ?lotNumber
+    ?area
+    ?piqArea
+    ?soldArea
+    ?otcArea
+    ?nature
+    ?initialState
+    ?state
+    ?stage
+    ?validity
+    ?project
+WHERE {
+    ?zone a afi:IndustrialZone ;
+          afi:zoneCode ?zoneCode ;
+          afi:containsLot ?lot .
+
+    ?lot afi:lotId ?lotId ;
+         afi:subdivisionArea ?area .
+
+    FILTER(?area < 0)
+
+    OPTIONAL { ?lot afi:lotNumber ?lotNumber . }
+    OPTIONAL { ?lot afi:lotPiqArea ?piqArea . }
+    OPTIONAL { ?lot afi:lotSoldArea ?soldArea . }
+    OPTIONAL { ?lot afi:lotOtcArea ?otcArea . }
+    OPTIONAL { ?lot afi:lotNatureCode ?nature . }
+    OPTIONAL { ?lot afi:lotInitialStateCode ?initialState . }
+    OPTIONAL { ?lot afi:lotStateCode ?state . }
+    OPTIONAL { ?lot afi:lotStageCode ?stage . }
+    OPTIONAL { ?lot afi:lotValidityCode ?validity . }
+    OPTIONAL { ?lot afi:lotProject ?project . }
+}
+ORDER BY ?zoneCode

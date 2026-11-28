@@ -1,0 +1,41 @@
+PREFIX afi: <https://afi.nat.tn/ontology/dalila#>
+PREFIX prox: <https://afi.nat.tn/ontology/dalila-proximity#>
+
+SELECT
+    ?zoneCode
+    ?zoneName
+    ?lotNumber
+    ?lotArea
+    ?serviceName
+    ?category
+    ?distance
+WHERE {
+    ?zone a afi:IndustrialZone ;
+          afi:zoneCode ?zoneCode ;
+          afi:zoneNameFr ?zoneName .
+
+    FILTER(STR(?zoneCode) = "930301")
+
+    OPTIONAL {
+        ?zone afi:containsLot ?lot .
+        ?lot afi:lotNumber ?lotNumber .
+
+        OPTIONAL {
+            ?lot afi:subdivisionArea ?lotArea .
+        }
+    }
+
+    OPTIONAL {
+        ?zone prox:hasNearbyService ?service .
+        ?service prox:serviceCategory ?category .
+
+        OPTIONAL {
+            ?service prox:serviceName ?serviceName .
+        }
+
+        OPTIONAL {
+            ?service prox:serviceDistanceKm ?distance .
+        }
+    }
+}
+LIMIT 100

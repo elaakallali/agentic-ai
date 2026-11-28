@@ -1,0 +1,22 @@
+PREFIX afi: <https://afi.nat.tn/ontology/dalila#>
+PREFIX prox: <https://afi.nat.tn/ontology/dalila-proximity#>
+
+SELECT ?zoneCode ?zoneName ?serviceName ?category ?distance
+WHERE {
+    ?zone a afi:IndustrialZone ;
+          afi:zoneCode ?zoneCode ;
+          afi:zoneNameFr ?zoneName ;
+          prox:hasNearbyService ?service .
+
+    ?service prox:serviceCategory ?category .
+
+    OPTIONAL {
+        ?service prox:serviceName ?serviceName .
+    }
+
+    OPTIONAL {
+        ?service prox:serviceDistanceKm ?distance .
+    }
+}
+ORDER BY ?zoneName
+LIMIT 30
