@@ -1,0 +1,18 @@
+PREFIX afi: <https://afi.nat.tn/ontology/dalila#>
+
+SELECT
+    ?nature
+    (COUNT(?lot) AS ?totalLots)
+    (SUM(IF(?area > 0, 1, 0)) AS ?positiveAreas)
+    (SUM(IF(?area = 0, 1, 0)) AS ?zeroAreas)
+    (SUM(IF(?area < 0, 1, 0)) AS ?negativeAreas)
+WHERE {
+    ?lot a afi:Lot ;
+         afi:subdivisionArea ?area .
+
+    OPTIONAL {
+        ?lot afi:lotNatureCode ?nature .
+    }
+}
+GROUP BY ?nature
+ORDER BY DESC(?negativeAreas)

@@ -1,0 +1,109 @@
+
+@prefix afi: <https://afi.nat.tn/ontology/dalila#> .
+@prefix kn: <https://afi.nat.tn/ontology/dalila-knowledge#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+kn: a owl:Ontology ;
+    owl:imports <https://afi.nat.tn/ontology/dalila> ;
+    rdfs:label "Dalila Knowledge Ontology"@en .
+
+# --------------------------------------------------
+# CLASSES
+# --------------------------------------------------
+
+kn:KnowledgeEntry a owl:Class ;
+    rdfs:subClassOf afi:KnowledgeEntry ;
+    rdfs:label "Knowledge Entry"@en .
+
+kn:SourceDocument a owl:Class ;
+    rdfs:subClassOf afi:SourceDocument ;
+    rdfs:label "Source Document"@en .
+
+# --------------------------------------------------
+# OBJECT PROPERTIES
+# --------------------------------------------------
+
+kn:supportedBy a owl:ObjectProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range kn:SourceDocument ;
+    rdfs:subPropertyOf afi:supportedBy ;
+    rdfs:label "supported by source"@en .
+
+# --------------------------------------------------
+# KNOWLEDGE ENTRY DATATYPE PROPERTIES
+# --------------------------------------------------
+
+kn:knowledgeRecordId a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:integer .
+
+kn:questionText a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:string .
+
+kn:answerText a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:string .
+
+kn:keywords a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:string .
+
+kn:language a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:string .
+
+kn:directAnswer a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:boolean .
+
+kn:isActive a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:boolean .
+
+kn:usageCount a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:integer .
+
+kn:createdAt a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:dateTime .
+
+kn:updatedAt a owl:DatatypeProperty ;
+    rdfs:domain kn:KnowledgeEntry ;
+    rdfs:range xsd:dateTime .
+
+# --------------------------------------------------
+# SOURCE DOCUMENT DATATYPE PROPERTIES
+# --------------------------------------------------
+
+kn:sourceRecordId a owl:DatatypeProperty ;
+    rdfs:domain kn:SourceDocument ;
+    rdfs:range xsd:integer .
+
+kn:sourceType a owl:DatatypeProperty ;
+    rdfs:domain kn:SourceDocument ;
+    rdfs:range xsd:string .
+
+kn:sourceUrl a owl:DatatypeProperty ;
+    rdfs:domain kn:SourceDocument ;
+    rdfs:range xsd:anyURI .
+
+kn:sourceTitle a owl:DatatypeProperty ;
+    rdfs:domain kn:SourceDocument ;
+    rdfs:range xsd:string .
+
+kn:sourceContent a owl:DatatypeProperty ;
+    rdfs:domain kn:SourceDocument ;
+    rdfs:range xsd:string .
+
+kn:sourceCreatedAt a owl:DatatypeProperty ;
+    rdfs:domain kn:SourceDocument ;
+    rdfs:range xsd:dateTime .
+
+kn:sourceUpdatedAt a owl:DatatypeProperty ;
+    rdfs:domain kn:SourceDocument ;
+    rdfs:range xsd:dateTime .

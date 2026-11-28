@@ -1,0 +1,14 @@
+PREFIX afi: <https://afi.nat.tn/ontology/dalila#>
+
+SELECT ?lot ?lotNumber ?lotArea
+WHERE {
+    ?zone a afi:IndustrialZone ;
+          afi:containsLot ?lot .
+
+    ?lot afi:lotNumber ?lotNumber .
+
+    OPTIONAL {
+        ?lot afi:subdivisionArea ?lotArea .
+    }
+}
+LIMIT 20

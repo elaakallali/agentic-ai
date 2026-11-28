@@ -1,0 +1,22 @@
+PREFIX afi: <https://afi.nat.tn/ontology/dalila#>
+
+SELECT
+    ?zoneCode
+    ?zoneName
+    ?lotNumber
+    ?lotArea
+WHERE {
+    ?zone a afi:IndustrialZone ;
+          afi:zoneCode ?zoneCode ;
+          afi:zoneNameFr ?zoneName ;
+          afi:containsLot ?lot .
+
+    FILTER(STR(?zoneCode) = "930301")
+
+    ?lot afi:lotNumber ?lotNumber .
+
+    OPTIONAL {
+        ?lot afi:subdivisionArea ?lotArea .
+    }
+}
+ORDER BY ?lotNumber

@@ -1,0 +1,23 @@
+PREFIX afi: <https://afi.nat.tn/ontology/dalila#>
+PREFIX prox: <https://afi.nat.tn/ontology/dalila-proximity#>
+
+SELECT DISTINCT ?zoneCode ?zoneName ?hospitalName ?distance
+WHERE {
+    ?zone a afi:IndustrialZone ;
+          afi:zoneCode ?zoneCode ;
+          afi:zoneNameFr ?zoneName ;
+          prox:hasNearbyService ?service .
+
+    ?service prox:serviceCategory ?category .
+
+    FILTER(LCASE(STR(?category)) = "hospital")
+
+    OPTIONAL {
+        ?service prox:serviceName ?hospitalName .
+    }
+
+    OPTIONAL {
+        ?service prox:serviceDistanceKm ?distance .
+    }
+}
+ORDER BY ?zoneName
