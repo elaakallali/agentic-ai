@@ -32,3 +32,14 @@ Résultat attendu :
 - taux de scénarios réussis ;
 - limites connues de la voix et du tunisien.
 
+Exécuter avant la démonstration :
+
+```powershell
+cd backend
+python -m app.evaluation
+```
+
+Le rapport JSON fournit le taux de réussite et la latence des scénarios hors
+réseau. Les huit langues sont couvertes ; le tunisien possède deux variantes
+techniques (`tn-ar` et `tn-latn`).
+

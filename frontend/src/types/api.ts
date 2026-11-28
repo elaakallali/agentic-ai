@@ -1,4 +1,13 @@
-export type LanguageCode = "fr" | "ar" | "tn-ar" | "tn-latn" | "en";
+export type LanguageCode =
+  | "fr"
+  | "ar"
+  | "tn-ar"
+  | "tn-latn"
+  | "en"
+  | "dz"
+  | "ly"
+  | "de"
+  | "tr";
 
 export type Intent =
   | "search_lots"

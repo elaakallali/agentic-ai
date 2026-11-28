@@ -1,0 +1,62 @@
+from app.agent.guardrails import validate_grounded_answer
+from app.rag.retriever import RetrievedChunk
+
+
+def _chunk(content: str) -> RetrievedChunk:
+    return RetrievedChunk(
+        id="source-1",
+        title="Source AFI",
+        content=content,
+        reference="Document AFI vérifié",
+        url=None,
+        score=10,
+    )
+
+
+def test_accepts_answer_grounded_in_source() -> None:
+    check = validate_grounded_answer(
+        "La source indique une surface de 3000 m².",
+        "Quelle surface ?",
+        [_chunk("La parcelle possède une surface de 3000 m².")],
+    )
+
+    assert check.accepted is True
+
+
+def test_accepts_number_already_provided_by_user() -> None:
+    check = validate_grounded_answer(
+        "Votre besoin est de 2500 m².",
+        "Je cherche 2500 m².",
+        [_chunk("La recherche tient compte de la surface demandée.")],
+    )
+
+    assert check.accepted is True
+
+
+def test_rejects_invented_price_or_delay() -> None:
+    check = validate_grounded_answer(
+        "Le prix est de 75 DT et le délai est de 15 jours.",
+        "Quel est le prix ?",
+        [_chunk("Le prix doit être confirmé auprès de l’AFI.")],
+    )
+
+    assert check.accepted is False
+    assert check.reason == "unsupported_numeric_claim"
+
+
+def test_rejects_answer_without_retrieved_source() -> None:
+    check = validate_grounded_answer("La réponse est certaine.", "Question", [])
+
+    assert check.accepted is False
+    assert check.reason == "no_grounding_source"
+
+
+def test_rejects_unsupported_availability_claim() -> None:
+    check = validate_grounded_answer(
+        "Ce terrain est disponible.",
+        "Parlez-moi de ce terrain.",
+        [_chunk("Ce document présente la localisation du terrain.")],
+    )
+
+    assert check.accepted is False
+    assert check.reason == "unsupported_high_risk_claim"

@@ -91,7 +91,7 @@ components:
   schemas:
     LanguageCode:
       type: string
-      enum: [fr, ar, tn-ar, tn-latn, en]
+      enum: [fr, ar, tn-ar, tn-latn, en, dz, ly, de, tr]
     Intent:
       type: string
       enum:

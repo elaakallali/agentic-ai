@@ -29,6 +29,8 @@ logs/
 uploads/
 documents/processed/*
 !documents/processed/.gitkeep
+!documents/processed/afi_demo.json
+documents/learning/
 database/dumps/*
 !database/dumps/.gitkeep
 

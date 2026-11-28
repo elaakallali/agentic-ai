@@ -14,6 +14,13 @@ class Settings(BaseSettings):
     llm_provider: str = "mock"
     llm_api_key: str = ""
     llm_model: str = ""
+    llm_base_url: str = "https://router.huggingface.co/v1/chat/completions"
+    llm_timeout_seconds: float = 20.0
+    llm_num_ctx: int = 1024
+    llm_num_predict: int = 512
+    llm_num_gpu: int = 0
+    rag_corpus_path: str | None = None
+    learning_journal_path: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

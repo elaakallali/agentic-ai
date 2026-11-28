@@ -6,6 +6,7 @@
 2. **Le modèle IA n'accède jamais directement à la base** : il appelle des outils métier contrôlés.
 3. **Toute réponse factuelle transporte sa provenance**.
 4. **La voix et le LLM sont optionnels** : le mode texte déterministe reste disponible.
+5. **Une réponse LLM non sourcée est rejetée** : aucun appel externe n'est lancé sans fragment RAG et tout chiffre absent de la question ou des sources déclenche le mode dégradé.
 5. **Le frontend dépend du contrat OpenAPI**, pas de l'implémentation interne du backend.
 6. **Les données personnelles et dumps AFI ne sont jamais poussés dans le dépôt**.
 

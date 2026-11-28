@@ -6,6 +6,10 @@ const languages: Array<{ code: LanguageCode; label: string }> = [
   { code: "tn-ar", label: "تونسي" },
   { code: "tn-latn", label: "Tounsi" },
   { code: "en", label: "English" },
+  { code: "dz", label: "الجزائرية" },
+  { code: "ly", label: "الليبية" },
+  { code: "de", label: "Deutsch" },
+  { code: "tr", label: "Türkçe" },
 ];
 
 export default function App() {
