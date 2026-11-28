@@ -1,6 +1,12 @@
-# Dalila Platform
+# AFI Assistants — Dalila & Touhemi
 
-Plateforme agentique de conseil aux investisseurs de l'Agence Foncière Industrielle (AFI).
+Une seule application Angular et une seule API FastAPI pour deux assistants de l’AFI : **Dalila** (investissement et terrains) et **Touhemi** (marchés publics).
+
+- Dalila : http://127.0.0.1:5173/#/dalila
+- Touhemi : http://127.0.0.1:5173/#/touhemi
+- Données Touhemi : `data/touhemi/` ; documentation : [docs/touhemi.md](docs/touhemi.md).
+
+Les sections gardent leur état lorsque vous changez d’assistant. Une dictée en cours s’arrête et se finalise dans le brouillon Dalila lors du changement de section.
 
 ## Objectif du hackathon
 
@@ -18,7 +24,7 @@ Livrer un parcours démontrable de bout en bout :
 ```text
 dalila-platform/
 |-- backend/             API FastAPI et logique métier
-|-- frontend/            Interface React, carte et conversation
+|-- frontend/            Interface Angular, recherche et conversation
 |-- contracts/           Contrat OpenAPI partagé entre les équipes
 |-- database/            Scripts d'import et requêtes MariaDB
 |-- documents/           Pipeline documentaire, sans documents sensibles
@@ -53,7 +59,7 @@ Le contrat de référence est [contracts/openapi.yaml](contracts/openapi.yaml). 
 ## Répartition des trois membres
 
 - Membre 1 : données, MariaDB, API FastAPI et intégration.
-- Membre 2 : React, carte, expérience utilisateur, RTL et voix.
+- Membre 2 : Angular, carte, expérience utilisateur, RTL et voix.
 - Membre 3 : agent, multilingue, documents, citations et ontologie.
 
 Consulter [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) avant de développer.

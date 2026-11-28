@@ -5,14 +5,14 @@ from app.api.router import api_router
 from app.core.config import settings
 
 app = FastAPI(
-    title="Dalila API",
+    title="AFI Assistants — Dalila & Touhemi",
     version="0.1.0",
-    description="API agentique de conseil aux investisseurs de l'AFI.",
+    description="API commune des assistants Dalila et Touhemi de l'AFI.",
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_origin],
+    allow_origins=list(dict.fromkeys([settings.frontend_origin, "http://localhost:5173", "http://127.0.0.1:5173"])),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

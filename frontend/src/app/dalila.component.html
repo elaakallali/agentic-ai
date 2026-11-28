@@ -1,0 +1,157 @@
+<a class="skip-link" href="#main">{{ t.chatTab }}</a>
+<div class="shell" [attr.dir]="rtl ? 'rtl' : 'ltr'">
+  <aside class="sidebar">
+    <a class="brand" href="#" (click)="$event.preventDefault(); navigate('explore')" aria-label="Dalila AFI">
+      <img class="brand-logo" src="brand/afi-logo.png" alt="AFI" width="70" height="67">
+      <span><strong>dalila<span class="brand-dot">.</span></strong><small>{{ t.agency }}</small></span>
+    </a>
+    <p class="nav-caption">{{ t.workspace }}</p>
+    <nav class="main-nav" aria-label="Navigation">
+      <button type="button" [class.active]="view === 'explore'" [attr.aria-current]="view === 'explore' ? 'page' : null" (click)="navigate('explore')"><app-icon name="compass" />{{ t.explore }}<span class="nav-dot"></span></button>
+      <button type="button" [class.active]="view === 'services'" [attr.aria-current]="view === 'services' ? 'page' : null" (click)="navigate('services')"><app-icon name="document" />{{ t.services }}</button>
+    </nav>
+    <button class="new-chat" type="button" (click)="reset()"><app-icon name="plus" />{{ t.newChat }}</button>
+    <div class="sidebar-story">
+      <div class="story-portrait" aria-hidden="true"><img src="brand/dalila.png" alt="" width="1086" height="1448"></div>
+      <h2>{{ t.guideTitle }}</h2><p>{{ t.guideText }}</p>
+      <div class="story-line"></div><span class="story-signature">AFI · TUNISIE</span>
+    </div>
+    <a class="contact-link" href="https://www.afi.nat.tn/" target="_blank" rel="noopener noreferrer"><app-icon name="globe" />{{ t.contact }}<span>↗</span></a>
+    <div class="sidebar-foot"><img class="footer-logo" src="brand/afi-logo.png" alt="AFI" width="54" height="52"><span>Depuis 1973<br>Au service de l’investissement</span></div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <span class="breadcrumb">{{ t.workspace }} <span>/</span> <b>{{ view === 'explore' ? t.explore : t.services }}</b></span>
+      <div class="header-actions"><span class="demo-badge"><span></span>{{ t.demo }}</span>
+        <label class="language-select"><app-icon name="globe" /><span class="sr-only">{{ t.language }}</span>
+          <select [(ngModel)]="language" (ngModelChange)="changeLanguage()" [attr.aria-label]="t.language">
+            <option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option><option value="tn-ar">تونسي</option><option value="tn-latn">Tounsi</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-copy"><p class="eyebrow"><span></span>{{ t.eyebrow }}</p>
+          <h1>{{ view === 'explore' ? t.title : t.serviceTitle }} @if (view === 'explore') {<em>{{ t.titleAccent }}</em>}</h1>
+          <p class="hero-description">{{ view === 'explore' ? t.subtitle : t.serviceSubtitle }}</p>
+        </div>
+        <div class="hero-portrait"><div class="portrait-halo" aria-hidden="true"></div><img src="brand/dalila.png" alt="Dalila, mascotte de l’AFI" width="1086" height="1448"><span class="portrait-caption">Dalila<span>AFI · TUNISIE</span></span></div>
+      </section>
+
+      <div class="demo-notice"><app-icon name="info" /><span>{{ t.demoNotice }}</span></div>
+
+      @if (view === 'services') {
+        <section class="service-grid" aria-label="Services AFI">
+          @for (item of [{title: t.service1, text: t.service1Text, icon: 'building'}, {title: t.service2, text: t.service2Text, icon: 'document'}, {title: t.service3, text: t.service3Text, icon: 'chat'}]; track item.title) {
+            <article class="service-card"><span class="service-icon"><app-icon [name]="item.icon" /></span><h2>{{ item.title }}</h2><p>{{ item.text }}</p><button type="button" (click)="start(item.title)">{{ t.serviceAction }}<app-icon name="arrow" /></button></article>
+          }
+        </section>
+        <button type="button" class="text-button back-button" (click)="view = 'explore'">← {{ t.back }}</button>
+      } @else {
+        <section class="criteria-panel" aria-labelledby="criteria-title">
+          <div class="criteria-heading"><h2 id="criteria-title"><app-icon name="compass" />{{ t.criteria }}</h2><button class="text-button" type="button" (click)="clearFilters()">{{ t.reset }}</button></div>
+          <form class="criteria-form" #filters="ngForm" (ngSubmit)="filters.valid && search()">
+            <label><span>{{ t.region }}</span><select name="region" [(ngModel)]="criteria.region"><option value="">{{ t.allRegions }}</option><option value="Sousse">Sousse</option><option value="Sfax">Sfax</option><option value="Bizerte">Bizerte</option></select></label>
+            <label><span>{{ t.area }}</span><div class="input-unit"><input type="number" min="0" step="1" name="min_surface" [(ngModel)]="criteria.min_surface" placeholder="3 000"><span>m²</span></div></label>
+            <label class="budget-field"><span>{{ t.budget }}</span><div class="input-unit"><input type="number" name="max_price" disabled [placeholder]="t.noPrice" aria-describedby="budget-note"><span>DT</span></div></label>
+            <button class="primary search-button" type="submit" [disabled]="searching || filters.invalid"><app-icon name="compass" />{{ t.search }}<span class="arrow">↗</span></button>
+          </form>
+          <p id="budget-note" class="field-note">{{ t.budgetNotice }}</p>
+        </section>
+
+        <div class="mobile-tabs" role="tablist" aria-label="Vue">
+          <button type="button" role="tab" id="chat-tab" aria-controls="chat-panel" [attr.aria-selected]="mobileTab === 'chat'" [class.active]="mobileTab === 'chat'" (click)="setMobileTab('chat')"><app-icon name="chat" />{{ t.chatTab }}</button>
+          <button type="button" role="tab" id="results-tab" aria-controls="results-panel" [attr.aria-selected]="mobileTab === 'results'" [class.active]="mobileTab === 'results'" (click)="setMobileTab('results')"><app-icon name="area" />{{ t.resultsTab }} <span>{{ lots.length }}</span></button>
+        </div>
+
+        <div class="workspace">
+          <section class="chat-panel panel" id="chat-panel" [class.mobile-hidden]="mobileTab !== 'chat'" aria-labelledby="chat-heading">
+            <header class="panel-heading"><span class="avatar small mascot-avatar"><img src="brand/dalila.png" alt="Dalila" width="1086" height="1448"></span><div><h2 id="chat-heading">{{ t.chatTitle }}</h2><p>{{ t.chatSubtitle }}</p></div><span class="chat-status" [title]="t.demo"></span></header>
+            <div class="conversation" #conversation role="log" aria-live="polite" [attr.aria-busy]="busy">
+              <div class="welcome-message"><div class="welcome-symbol mascot-avatar" aria-hidden="true"><img src="brand/dalila.png" alt="" width="1086" height="1448"></div><p class="welcome-title">{{ t.intro }}</p><p>{{ t.introText }}</p></div>
+              @for (message of messages; track message.id) {
+                <div class="message" [class.user-message]="message.role === 'user'" [class.assistant-message]="message.role === 'assistant'">
+                  <span class="message-author">{{ message.role === 'assistant' ? 'Dalila' : (rtl ? 'أنت' : language === 'en' ? 'You' : 'Vous') }}</span>
+                  <p dir="auto">{{ message.content }}</p>
+                  @if (message.sources?.length) {
+                    <details class="source-details"><summary><app-icon name="document" />{{ t.sources }}</summary>
+                      @for (source of message.sources; track source.reference) {
+                        @if (safeUrl(source.url); as url) { <a [href]="url" target="_blank" rel="noopener noreferrer">{{ source.title }} ↗</a> }
+                        @else { <strong>{{ source.reference === 'demo:local' ? t.sourceTitle : source.title }}</strong><p>{{ t.sourceText }}</p> }
+                      }
+                    </details>
+                  }
+                </div>
+              }
+              @if (busy) {<div class="typing" role="status"><span></span><span></span><span></span><span class="sr-only">{{ t.thinking }}</span></div>}
+              @if (error) {<div class="error-message" role="alert">{{ error }} <button type="button" (click)="retry()">{{ t.retry }}</button></div>}
+            </div>
+            <div class="chat-bottom">
+              <div class="quick-choices"><button type="button" [disabled]="busy || speech.state.active" (click)="send(t.findLand)">{{ t.findLand }} ↗</button><button type="button" [disabled]="busy || speech.state.active" (click)="send(t.procedures)">{{ t.procedures }} ↗</button></div>
+              <label class="speech-language"><app-icon name="mic" /><span>{{ rtl ? 'لغة الإملاء' : language === 'en' ? 'Dictation language' : 'Langue de dictée' }}</span><select name="speech-language" [(ngModel)]="speechLanguage" [disabled]="speech.state.active"><option value="auto">Auto · Derja / Français</option><option value="ar-TN">تونسي / العربية</option><option value="fr-FR">Français</option><option value="en-US">English</option></select></label>
+              <div id="voice-status" class="voice-status" [class.recording]="speech.state.active" aria-live="polite">
+                @if (speech.state.active) {<span class="recording-dot"></span>{{ speech.state.stopping ? v.stopping : v.listening }} }
+                @else if (speech.state.review) { {{ v.review }} }
+              </div>
+              @if (voiceIssue) {<p class="voice-error" role="status">{{ voiceIssue }}</p>}
+              @if (speech.state.issue === 'connection') {<a class="text-button" href="http://127.0.0.1:5173/">{{ rtl ? 'فتح النسخة المتصلة' : language === 'en' ? 'Open connected version' : 'Ouvrir la version connectée' }} ↗</a>}
+              @if (speech.recordingUrl; as audioUrl) {
+                <div class="recording-preview"><span>{{ rtl ? 'استمع للتسجيل للتحقق من الصوت' : language === 'en' ? 'Play back your recording to check the microphone' : 'Écoutez votre enregistrement pour vérifier le micro' }}</span><audio controls [src]="audioUrl" preload="metadata"></audio></div>
+              }
+              <form class="composer voice-composer" (ngSubmit)="send()">
+                <label class="draft-label" for="message">{{ rtl ? 'رسالتك · يمكنك تعديلها قبل الإرسال' : language === 'en' ? 'Your message · edit before sending' : 'Votre message · modifiable avant envoi' }}</label>
+                <textarea #messageInput id="message" name="message" [(ngModel)]="draft" (ngModelChange)="saveDraft()" maxlength="500" rows="3" [placeholder]="t.input" [readOnly]="speech.state.active" aria-describedby="voice-status" (keydown)="keydown($event)"></textarea>
+                <div class="composer-actions">
+                    <button type="button" class="text-button" [disabled]="speech.state.active || !draft" (click)="draft=''; saveDraft()">{{ rtl ? 'مسح النص' : language === 'en' ? 'Clear text' : 'Effacer le texte' }}</button>
+                  <button type="button" class="mic-button" [class.is-listening]="speech.state.active" [disabled]="busy || !speech.supported || speech.state.stopping" [attr.aria-pressed]="speech.state.active" [attr.aria-label]="speech.state.active ? v.stop : v.mic" [title]="speech.supported ? (speech.state.active ? v.stop : v.mic) : v.unsupported" aria-describedby="voice-privacy" (click)="toggleMicrophone()"><app-icon [name]="speech.state.active ? 'stop' : 'mic'" /></button>
+                  <button class="send-button visible-send" type="submit" [disabled]="busy || speech.state.active || !draft.trim() || draft.length > 500" [attr.aria-label]="t.send"><span>{{ v.send }}</span><app-icon name="arrow" /></button>
+                </div>
+              </form>
+              <div class="composer-hint"><span>{{ t.hint }}</span><span>{{ draft.length }}/500</span></div>
+              <p class="draft-storage-note">{{ rtl ? 'يبقى المسودّة في علامة التبويب هذه حتى الإرسال أو بدء محادثة جديدة.' : language === 'en' ? 'Draft kept in this tab until you send it or start a new conversation.' : 'Brouillon conservé dans cet onglet jusqu’à l’envoi ou une nouvelle conversation.' }}</p>
+              <p id="voice-privacy" class="voice-note">{{ speech.supported ? v.notice : v.unsupported }}</p>
+              @if (speechLanguage === 'ar-TN' || speechLanguage === 'auto') {<p class="voice-note">{{ v.dialect }}</p>}
+            </div>
+          </section>
+
+          <section class="results-panel" id="results-panel" [class.mobile-hidden]="mobileTab !== 'results'" aria-labelledby="results-heading" [attr.aria-busy]="searching">
+            <header class="results-heading"><div><p class="eyebrow">{{ t.updated }}</p><h2 id="results-heading">{{ t.results }}</h2></div><span class="count-badge">{{ lots.length }} {{ t.examples }}</span></header>
+            @if (searching) {<div class="results-loading" role="status"><div class="skeleton"></div><div class="skeleton"></div><span>{{ t.thinking }}</span></div>}
+            @else if (searchError) {<div class="empty-state" role="alert"><app-icon name="info" /><p>{{ searchError }}</p><button type="button" class="primary" (click)="search()">{{ t.retry }}</button></div>}
+            @else if (!lots.length) {<div class="empty-state"><app-icon name="compass" /><h3>{{ t.noResults }}</h3><p>{{ t.noResultsText }}</p><button type="button" class="primary" (click)="clearFilters()">{{ t.reset }}</button></div>}
+            @else {
+              <div class="lot-list">
+                @for (lot of lots; track lot.id; let i = $index) {
+                  <article class="lot-card">
+                    <div class="parcel-art" [class.tone-clay]="i === 1" [class.tone-blue]="i === 2" role="img" [attr.aria-label]="t.graphic"><span class="parcel-label">{{ t.example }} · {{ lot.lot_number }}</span><div class="plot-grid"><i></i><i></i><i class="featured"></i><i></i><i></i><i></i></div><span class="north">N ↑</span></div>
+                    <div class="lot-content"><div class="lot-location"><app-icon name="pin" /><span>{{ lot.zone_name.split(' · ')[0] }}</span><span class="lot-ref">{{ lot.lot_number }}</span></div>
+                      <h3>{{ lot.zone_name }}</h3><div class="lot-facts"><span class="lot-area">{{ formatArea(lot.surface_m2) }} <small>m²</small></span><span class="unknown-status"><span></span>{{ t.unknown }}</span></div>
+                      <div class="lot-footer"><div><span>{{ t.price }}</span><strong>{{ t.noPrice }}</strong></div><button type="button" class="lot-detail-button" (click)="openLot(lot, $event)" [attr.aria-label]="t.details + ' ' + lot.lot_number"><app-icon name="arrow" /></button></div>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </section>
+        </div>
+
+        <section class="journey"><span class="eyebrow">{{ t.step }}</span><div><span>01</span>{{ t.step1 }}<i></i><span>02</span>{{ t.step2 }}<i></i><span>03</span>{{ t.step3 }}</div></section>
+      }
+      <footer class="page-footer"><span>AFI · Dalila</span><span>{{ t.demo }} · {{ t.updated }}</span></footer>
+    </main>
+  </div>
+</div>
+
+@if (selectedLot; as lot) {
+  <div class="dialog-backdrop" (click)="closeLot()">
+    <section class="detail-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title" [attr.dir]="rtl ? 'rtl' : 'ltr'" (click)="$event.stopPropagation()" (keydown)="dialogKey($event)">
+      <header><span class="eyebrow">{{ t.detailTitle }}</span><button type="button" class="dialog-close icon-button" [attr.aria-label]="t.close" (click)="closeLot()"><app-icon name="close" /></button></header>
+      <span class="detail-icon"><app-icon name="building" /></span><h2 id="detail-title">{{ lot.zone_name }}</h2><p class="detail-ref">{{ t.lot }} {{ lot.lot_number }}</p>
+      <dl><div><dt>{{ t.area }}</dt><dd>{{ formatArea(lot.surface_m2) }} m²</dd></div><div><dt>{{ t.price }}</dt><dd>{{ t.noPrice }}</dd></div><div><dt>{{ t.resultsTab }}</dt><dd>{{ t.unknown }}</dd></div></dl>
+      <p class="detail-notice"><app-icon name="info" />{{ t.detailNotice }}</p><button type="button" class="primary" (click)="askAboutLot()">{{ t.askLot }}<app-icon name="arrow" /></button>
+    </section>
+  </div>
+}
