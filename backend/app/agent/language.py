@@ -19,10 +19,14 @@ TUNISIAN_ARABIZI_MARKERS = {
     "famma",
     "win",
     "chnowa",
+    "chneya",
     "kifech",
     "lel",
 }
 TUNISIAN_ARABIC_MARKERS = {
+    "شنية",
+    "شنيا",
+    "شنوة",
     "نحب",
     "نلقى",
     "نلوج",

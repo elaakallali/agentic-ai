@@ -60,3 +60,23 @@ def test_rejects_unsupported_availability_claim() -> None:
 
     assert check.accepted is False
     assert check.reason == "unsupported_high_risk_claim"
+
+
+def test_accepts_explicit_uncertainty_about_availability() -> None:
+    check = validate_grounded_answer(
+        "Availability is not provided; please confirm with AFI.",
+        "Is this land available?",
+        [_chunk("This document presents land selection criteria.")],
+    )
+
+    assert check.accepted is True
+
+
+def test_accepts_negative_availability_statement() -> None:
+    check = validate_grounded_answer(
+        "The context doesn't list available industrial lots.",
+        "What lots are available?",
+        [_chunk("This document presents land selection criteria.")],
+    )
+
+    assert check.accepted is True

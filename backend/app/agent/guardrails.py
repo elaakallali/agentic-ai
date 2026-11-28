@@ -14,6 +14,14 @@ HIGH_RISK_PATTERNS = (
     re.compile(r"\b(?:prix|price|cost|preis|fiyat)\b", re.IGNORECASE),
     re.compile(r"(?:متاح|السعر|سعر)"),
 )
+UNCERTAINTY_PATTERN = re.compile(
+    r"(?:confirm|vérifi|non disponible dans le contexte|pas (?:fourni|indiqué)|"
+    r"not (?:available|provided|stated)|no (?:information|availability)|"
+    r"do not have (?:the )?information|doesn.t (?:list|provide|state)|"
+    r"cannot answer|unavailable|doit être confirmé|"
+    r"يجب التأكد|غير متوفر|التأكد من|لا يمكنني|لا توجد معلومات)",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,9 +57,10 @@ def validate_grounded_answer(
 
     # High-risk assertions are allowed only when at least one retrieved source
     # discusses that same category. MariaDB remains authoritative for live facts.
-    source_text = " ".join(chunk.content for chunk in chunks)
-    for pattern in HIGH_RISK_PATTERNS:
-        if pattern.search(answer) and not pattern.search(source_text):
-            return GroundingCheck(False, "unsupported_high_risk_claim")
+    if not UNCERTAINTY_PATTERN.search(answer):
+        source_text = " ".join(chunk.content for chunk in chunks)
+        for pattern in HIGH_RISK_PATTERNS:
+            if pattern.search(answer) and not pattern.search(source_text):
+                return GroundingCheck(False, "unsupported_high_risk_claim")
 
     return GroundingCheck(True)

@@ -17,6 +17,8 @@ from app.agent.intent import detect_intent
         ("ما هي الوكالة العقارية الصناعية؟", "general_afi_question"),
         ("Quel temps fera-t-il demain ?", "out_of_scope"),
         ("وين نلقى أرض في منطقة صناعية؟", "search_lots"),
+        ("ما هي الأراضي المتوفرة في سوسة؟", "search_lots"),
+        ("شنية الأراضي الموجودة في سوسة؟", "search_lots"),
         ("شنو الفرق بين منطقتين صناعيتين؟", "compare_zones"),
         ("kifech na3mel bech nechri terrain?", "get_procedure"),
     ],

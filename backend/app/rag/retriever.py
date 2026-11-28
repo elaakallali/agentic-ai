@@ -54,7 +54,8 @@ SEMANTIC_CONCEPTS = {
     },
     "land": {
         "terrain", "terrains", "land", "plot", "grundstück", "grundstücke",
-        "arsa", "arazi", "أرض", "أراضي",
+        "arsa", "arazi", "أرض", "أراضي", "الأرض", "الأراضي",
+        "ارض", "اراضي", "الارض", "الاراضي",
     },
     "industry": {
         "industriel", "industrielle", "industrial", "industrie", "sanayi",
@@ -73,6 +74,7 @@ SEMANTIC_CONCEPTS = {
     "availability": {
         "disponibilité", "disponibilités", "available", "availability",
         "verfügbar", "verfügbarkeit", "müsait", "متاح", "توفر",
+        "متوفرة", "المتوفرة", "موجودة", "الموجودة",
     },
 }
 

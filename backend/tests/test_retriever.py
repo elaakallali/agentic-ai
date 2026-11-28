@@ -19,6 +19,13 @@ def test_retrieve_afi_services_in_arabic() -> None:
     assert results[0].id == "demo-services-01"
 
 
+def test_retrieve_land_availability_in_arabic() -> None:
+    results = retrieve("ما هي الأراضي المتوفرة في سوسة؟")
+
+    assert results
+    assert results[0].id == "demo-selection-01"
+
+
 def test_retrieve_returns_sources_for_api() -> None:
     result = retrieve("terrain industriel près du port", limit=1)[0]
 
