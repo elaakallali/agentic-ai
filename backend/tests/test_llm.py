@@ -71,12 +71,12 @@ def test_generate_answer_parses_ollama_response_without_token(monkeypatch) -> No
         retrieve(question),
         LLMConfig(
             provider="ollama",
-            model="dalila-qwen",
+            model="gemma3:1b",
             base_url="http://127.0.0.1:11434/api/chat",
             timeout_seconds=60,
             num_ctx=1024,
             num_predict=512,
-            num_gpu=0,
+            num_gpu=99,
         ),
     )
 
@@ -88,7 +88,7 @@ def test_generate_answer_parses_ollama_response_without_token(monkeypatch) -> No
         "temperature": 0.2,
         "num_ctx": 1024,
         "num_predict": 512,
-        "num_gpu": 0,
+        "num_gpu": 99,
     }
 
 

@@ -127,7 +127,7 @@ Configuration locale Ollama recommandée :
 
 ```env
 LLM_PROVIDER=ollama
-LLM_MODEL=dalila-qwen
+LLM_MODEL=gemma3:1b
 LLM_BASE_URL=http://127.0.0.1:11434/api/chat
 LLM_API_KEY=
 ```
@@ -169,9 +169,8 @@ L’interface est servie par défaut sur `http://localhost:5173`.
 Télécharger puis tester le modèle :
 
 ```powershell
-ollama pull qwen3:4b
-ollama create dalila-qwen -f ollama/Modelfile
-ollama run dalila-qwen
+ollama pull gemma3:1b
+ollama run gemma3:1b
 ```
 
 Ollama répond localement sur `http://127.0.0.1:11434`. Un compte Ollama n’est
