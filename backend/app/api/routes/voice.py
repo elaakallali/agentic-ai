@@ -4,11 +4,12 @@ import array
 import shutil
 import subprocess
 import sys
-import io
+import os
 from functools import lru_cache
 from pathlib import Path
 
 from faster_whisper import WhisperModel
+import numpy as np
 from starlette.concurrency import run_in_threadpool
 from typing import Literal
 
@@ -50,21 +51,14 @@ def matches_container(data: bytes, extension: str) -> bool:
 
 async def contains_audible_audio(content: bytes) -> bool:
     """Decode locally to reject silence. Energy does not prove speech is present."""
-    decoder = shutil.which("ffmpeg")
+    decoder = find_ffmpeg()
     if not decoder: raise fail(503, "voice_decoder_missing")
-    process = await asyncio.create_subprocess_exec(
-        decoder, "-hide_banner", "-loglevel", "error", "-i", "pipe:0",
-        "-t", "61", "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1",
-        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
-        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
-    )
     try:
-        pcm, _ = await asyncio.wait_for(process.communicate(content), timeout=15)
-    except (asyncio.TimeoutError, asyncio.CancelledError):
-        process.kill()
-        await process.wait()
-        raise
-    if process.returncode or len(pcm) < 2: raise fail(400, "audio_rejected")
+        result = await run_in_threadpool(_decode_pcm, decoder, content)
+    except subprocess.TimeoutExpired:
+        raise asyncio.TimeoutError from None
+    if result.returncode or len(result.stdout) < 2: raise fail(400, "audio_rejected")
+    pcm = result.stdout
     samples = array.array("h", pcm[:len(pcm)//2*2])
     if sys.byteorder != "little": samples.byteswap()
     audible = 0
@@ -76,6 +70,37 @@ async def contains_audible_audio(content: bytes) -> bool:
             audible += 1
             if audible >= 13: return True
     return False
+
+
+def _decode_pcm(decoder: str, content: bytes) -> subprocess.CompletedProcess[bytes]:
+    """Run FFmpeg outside the event loop; Windows selector loops cannot spawn subprocesses."""
+    return subprocess.run(
+        [decoder, "-hide_banner", "-loglevel", "error", "-i", "pipe:0",
+         "-t", "61", "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1"],
+        input=content, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        timeout=15, check=False,
+        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+    )
+
+
+def find_ffmpeg() -> str | None:
+    """Find FFmpeg from PATH or a standard WinGet installation on Windows."""
+    decoder = shutil.which("ffmpeg")
+    if decoder or sys.platform != "win32":
+        return decoder
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if not local_app_data:
+        return None
+    winget = Path(local_app_data) / "Microsoft" / "WinGet"
+    link = winget / "Links" / "ffmpeg.exe"
+    if link.is_file():
+        return str(link)
+    packages = winget / "Packages"
+    if packages.is_dir():
+        for candidate in packages.glob("Gyan.FFmpeg.Essentials_*/*/bin/ffmpeg.exe"):
+            if candidate.is_file():
+                return str(candidate)
+    return None
 
 
 def local_model_path() -> Path:
@@ -93,10 +118,24 @@ def get_local_model():
                         num_workers=1, local_files_only=True)
 
 
+def audio_for_model(content: bytes) -> np.ndarray:
+    """Decode with FFmpeg and bypass PyAV version-specific file decoding."""
+    decoder = find_ffmpeg()
+    if not decoder:
+        raise fail(503, "voice_decoder_missing")
+    try:
+        result = _decode_pcm(decoder, content)
+    except subprocess.TimeoutExpired:
+        raise fail(400, "audio_rejected") from None
+    if result.returncode or len(result.stdout) < 2:
+        raise fail(400, "audio_rejected")
+    return np.frombuffer(result.stdout, dtype="<i2").astype(np.float32) / 32768.0
+
+
 def transcribe_local(content: bytes, language: str) -> TranscriptionResponse:
     model = get_local_model()
     segments, info = model.transcribe(
-        io.BytesIO(content), language=None if language == "auto" else language,
+        audio_for_model(content), language=None if language == "auto" else language,
         task="transcribe", beam_size=5, temperature=0.0,
         condition_on_previous_text=False, vad_filter=True,
         vad_parameters={"min_silence_duration_ms": 500},

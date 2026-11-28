@@ -24,6 +24,7 @@ WAV = b'RIFF' + b'\x00'*4 + b'WAVE' + b'\x00'*200
 def local_configuration(monkeypatch):
     async def audible(_): return True
     monkeypatch.setattr(voice, 'contains_audible_audio', audible)
+    monkeypatch.setattr(voice, 'audio_for_model', lambda content: io.BytesIO(content))
     monkeypatch.setattr(voice, 'inference_lock', asyncio.Lock())
     clear_model_cache()
     yield
@@ -55,7 +56,7 @@ def test_local_transcription_preserves_text_and_mixed_language_detection(monkeyp
     calls = fake_model(monkeypatch, [segment('نحب terrain à Sousse de 3000 m²')])
     response = post_audio()
     assert response.status_code == 200
-    assert response.json() == {'text': 'نحب terrain à Sousse de 3000 m²', 'model': 'whisper-large-v3-turbo-local', 'language': 'ar'}
+    assert response.json() == {'text': 'نحب terrain à Sousse de 3000 m²', 'model': 'whisper-base-local', 'language': 'ar'}
     audio, options = calls[0]
     assert audio == WAV
     assert options['language'] is None
@@ -140,7 +141,7 @@ def test_busy_model_skips_preview_without_inference(monkeypatch):
 
 
 def test_actual_silence_is_rejected_before_model(monkeypatch):
-    if not shutil.which('ffmpeg'): pytest.skip('FFmpeg required for decoding')
+    if not voice.find_ffmpeg(): pytest.skip('FFmpeg required for decoding')
     monkeypatch.setattr(voice, 'contains_audible_audio', real_audio_check)
     calls = fake_model(monkeypatch)
     audio = io.BytesIO()
@@ -149,6 +150,15 @@ def test_actual_silence_is_rejected_before_model(monkeypatch):
         wav.writeframes(b'\x00' * 16000 * 2 * 5)
     assert post_audio(data=audio.getvalue()).json()['detail']['code'] == 'no_speech'
     assert not calls
+
+
+def test_ffmpeg_is_found_in_winget_when_path_is_stale(monkeypatch, tmp_path):
+    executable = tmp_path / 'Microsoft' / 'WinGet' / 'Links' / 'ffmpeg.exe'
+    executable.parent.mkdir(parents=True)
+    executable.touch()
+    monkeypatch.setattr(voice.shutil, 'which', lambda _: None)
+    monkeypatch.setenv('LOCALAPPDATA', str(tmp_path))
+    assert voice.find_ffmpeg() == str(executable)
 
 
 def test_local_frontend_origins_allowed():

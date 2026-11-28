@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     llm_num_gpu: int = 0
     rag_corpus_path: str | None = None
     learning_journal_path: str | None = None
-    whisper_model_path: str = "models/whisper-large-v3-turbo"
+    whisper_model_path: str = "models/whisper-base"
 
     model_config = SettingsConfigDict(env_file=ROOT_ENV_FILE, extra="ignore")
 
