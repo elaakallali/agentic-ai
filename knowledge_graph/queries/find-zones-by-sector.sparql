@@ -1,0 +1,9 @@
+PREFIX dalila: <https://afi.tn/dalila/ontology#>
+SELECT ?zone ?label
+WHERE {
+  ?zone a dalila:IndustrialZone ;
+        dalila:supportsSector ?sector ;
+        <http://www.w3.org/2000/01/rdf-schema#label> ?label .
+  FILTER (?sector = ?requestedSector)
+}
+

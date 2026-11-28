@@ -1,0 +1,42 @@
+# Secrets
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Node
+node_modules/
+dist/
+.vite/
+coverage/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime data
+logs/
+uploads/
+documents/processed/*
+!documents/processed/.gitkeep
+database/dumps/*
+!database/dumps/.gitkeep
+
+# Do not commit local AFI source material or database dumps
+*.sql
+*.pdf
+*.doc
+*.docx
+*.xlsx
+*.mp4
+

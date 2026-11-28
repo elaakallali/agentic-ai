@@ -1,0 +1,39 @@
+@prefix dalila: <https://afi.tn/dalila/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dalila:Ontology a owl:Ontology ;
+  rdfs:label "Ontologie Dalila AFI"@fr .
+
+dalila:Location a owl:Class ; rdfs:label "Lieu"@fr ; rdfs:label "Location"@en .
+dalila:IndustrialZone a owl:Class ; rdfs:label "Zone industrielle"@fr .
+dalila:Lot a owl:Class ; rdfs:label "Lot"@fr ; rdfs:label "قطعة أرض"@ar .
+dalila:Sector a owl:Class ; rdfs:label "Secteur d'activité"@fr .
+dalila:Amenity a owl:Class ; rdfs:label "Commodité"@fr .
+dalila:Procedure a owl:Class ; rdfs:label "Démarche"@fr .
+dalila:Incentive a owl:Class ; rdfs:label "Incitation"@fr .
+dalila:Organization a owl:Class ; rdfs:label "Organisme"@fr .
+dalila:Project a owl:Class ; rdfs:label "Projet"@fr .
+dalila:AfiService a owl:Class ; rdfs:label "Service AFI"@fr .
+
+dalila:locatedIn a owl:ObjectProperty ;
+  rdfs:domain dalila:Lot ;
+  rdfs:range dalila:IndustrialZone .
+
+dalila:supportsSector a owl:ObjectProperty ;
+  rdfs:domain dalila:IndustrialZone ;
+  rdfs:range dalila:Sector .
+
+dalila:hasAmenity a owl:ObjectProperty ;
+  rdfs:domain dalila:IndustrialZone ;
+  rdfs:range dalila:Amenity .
+
+dalila:handledBy a owl:ObjectProperty ;
+  rdfs:domain dalila:Procedure ;
+  rdfs:range dalila:Organization .
+
+dalila:databaseReference a owl:DatatypeProperty ;
+  rdfs:range xsd:string .
+

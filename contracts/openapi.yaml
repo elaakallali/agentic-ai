@@ -1,0 +1,186 @@
+openapi: 3.1.0
+info:
+  title: Dalila API
+  version: 0.1.0
+  description: Contrat partagé entre le frontend, le backend et l'agent Dalila.
+servers:
+  - url: http://localhost:8000/api/v1
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+  /zones:
+    get:
+      operationId: listZones
+      responses:
+        "200":
+          description: Liste des zones industrielles visibles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ZoneSummary"
+  /lots:
+    get:
+      operationId: searchLots
+      parameters:
+        - in: query
+          name: region
+          schema: { type: string }
+        - in: query
+          name: min_surface
+          schema: { type: integer, minimum: 0 }
+        - in: query
+          name: max_price
+          schema: { type: number, minimum: 0 }
+        - in: query
+          name: near
+          schema:
+            type: string
+            enum: [port, airport, highway, station]
+      responses:
+        "200":
+          description: Lots correspondant aux critères
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LotResult"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /chat:
+    post:
+      operationId: sendChatMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: Réponse conversationnelle et résultats structurés
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "422":
+          description: Requête invalide
+components:
+  responses:
+    ServiceUnavailable:
+      description: Source métier indisponible, aucun fait inventé
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    LanguageCode:
+      type: string
+      enum: [fr, ar, tn-ar, tn-latn, en]
+    Intent:
+      type: string
+      enum:
+        - search_lots
+        - compare_zones
+        - get_procedure
+        - get_afi_service
+        - qualify_project
+        - general_afi_question
+        - out_of_scope
+    ZoneSummary:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        governorate: { type: [string, "null"] }
+        latitude: { type: [number, "null"] }
+        longitude: { type: [number, "null"] }
+    LotResult:
+      type: object
+      required: [id, zone_id, zone_name, surface_m2, status, reasons]
+      properties:
+        id: { type: integer }
+        zone_id: { type: string }
+        zone_name: { type: string }
+        lot_number: { type: [string, "null"] }
+        surface_m2: { type: integer, minimum: 0 }
+        price_per_m2: { type: [number, "null"], minimum: 0 }
+        status: { type: string }
+        latitude: { type: [number, "null"] }
+        longitude: { type: [number, "null"] }
+        reasons:
+          type: array
+          items: { type: string }
+    SourceReference:
+      type: object
+      required: [title, reference]
+      properties:
+        title: { type: string }
+        reference: { type: string }
+        url: { type: [string, "null"], format: uri }
+    HistoryMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string }
+    ChatContext:
+      type: object
+      properties:
+        zone_id: { type: [string, "null"] }
+        lot_id: { type: [integer, "null"] }
+    ChatRequest:
+      type: object
+      required: [message, history]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 500 }
+        language:
+          oneOf:
+            - $ref: "#/components/schemas/LanguageCode"
+            - type: "null"
+        history:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/HistoryMessage"
+        context:
+          oneOf:
+            - $ref: "#/components/schemas/ChatContext"
+            - type: "null"
+    ChatResponse:
+      type: object
+      required: [message, language, intent, results, sources, degraded_mode]
+      properties:
+        message: { type: string }
+        language: { $ref: "#/components/schemas/LanguageCode" }
+        intent: { $ref: "#/components/schemas/Intent" }
+        results:
+          type: array
+          items: { $ref: "#/components/schemas/LotResult" }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/SourceReference" }
+        degraded_mode: { type: boolean }
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+
