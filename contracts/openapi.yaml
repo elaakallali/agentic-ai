@@ -6,6 +6,95 @@ info:
 servers:
   - url: http://localhost:8000/api/v1
 paths:
+  /touhemi/health:
+    get:
+      operationId: getTouhemiHealth
+      responses:
+        "200": { description: Touhemi document library is available }
+  /touhemi/models:
+    get:
+      operationId: getTouhemiModels
+      responses:
+        "200": { description: Local Ollama connection and installed model names; no inference or download }
+  /touhemi/documents:
+    get:
+      operationId: listTouhemiDocuments
+      responses:
+        "200": { description: Imported documents with processing status and source metadata }
+    post:
+      operationId: importTouhemiDocument
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: PDF, DOCX or XLSX; maximum 20 MiB }
+      responses:
+        "200": { description: Document with source-referenced text units and duplicate indicator }
+        "400": { description: Invalid or unsupported document }
+        "413": { description: File too large }
+  /touhemi/documents/{document_id}:
+    get:
+      operationId: getTouhemiDocument
+      parameters:
+        - { name: document_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Original metadata and extracted text units }
+        "404": { description: Document not found }
+  /touhemi/documents/{document_id}/original:
+    get:
+      operationId: downloadTouhemiOriginal
+      parameters:
+        - { name: document_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Original imported file }
+        "404": { description: Document not found }
+  /touhemi/search:
+    get:
+      operationId: searchTouhemiDocuments
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 150 } }
+      responses:
+        "200": { description: Keyword matches with source document and unit references; not AI-generated answers }
+        "400": { description: Invalid query length }
+  /voice/transcribe:
+    post:
+      operationId: transcribeRecording
+      description: Transcribe recorded audio using local faster-whisper small on CPU (no external API). Does not submit a chat message. Maximum audio size 8 MiB; frontend recordings stop after 60 seconds.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio: { type: string, format: binary }
+                language: { type: string, enum: [auto, ar, fr, en], default: auto }
+                preview: { type: boolean, default: false, description: Skip this request if the local model is busy }
+      responses:
+        "200":
+          description: Complete editable transcription; client enforces the chat length limit before sending.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [text, model]
+                properties:
+                  text: { type: string }
+                  model: { type: string }
+                  language: { type: [string, "null"] }
+        "400": { description: Empty or unprocessable audio }
+        "413": { description: Audio exceeds 8 MiB }
+        "415": { description: Unsupported audio format or mismatched container header }
+        "422": { description: Invalid request or no recognized speech }
+        "429": { description: Local model busy; preview skipped or final queue timed out }
+        "502": { description: Local transcription unavailable }
+        "503": { description: Local model or decoder missing, or inference failed }
+        "504": { description: Transcription timed out }
   /health:
     get:
       operationId: getHealth
@@ -91,7 +180,7 @@ components:
   schemas:
     LanguageCode:
       type: string
-      enum: [fr, ar, tn-ar, tn-latn, en]
+      enum: [fr, ar, tn-ar, tn-latn, en, dz, ly, de, tr]
     Intent:
       type: string
       enum:

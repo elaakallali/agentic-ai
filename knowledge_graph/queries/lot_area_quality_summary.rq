@@ -1,0 +1,11 @@
+PREFIX afi: <https://afi.nat.tn/ontology/dalila#>
+
+SELECT
+    (COUNT(?lot) AS ?lotsWithArea)
+    (SUM(IF(?area > 0, 1, 0)) AS ?positiveAreas)
+    (SUM(IF(?area = 0, 1, 0)) AS ?zeroAreas)
+    (SUM(IF(?area < 0, 1, 0)) AS ?negativeAreas)
+WHERE {
+    ?lot a afi:Lot ;
+         afi:subdivisionArea ?area .
+}

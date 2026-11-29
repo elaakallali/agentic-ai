@@ -1,0 +1,26 @@
+
+PREFIX kn: <https://afi.nat.tn/ontology/dalila-knowledge#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+SELECT
+    ?recordId
+    ?question
+    ?answer
+    ?language
+    ?usageCount
+
+WHERE {
+    ?entry rdf:type kn:KnowledgeEntry .
+
+    ?entry kn:knowledgeRecordId ?recordId .
+    ?entry kn:questionText ?question .
+    ?entry kn:answerText ?answer .
+    ?entry kn:language ?language .
+    ?entry kn:isActive true .
+
+    OPTIONAL {
+        ?entry kn:usageCount ?usageCount .
+    }
+}
+
+ORDER BY ?recordId

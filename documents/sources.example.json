@@ -1,0 +1,21 @@
+{
+  "sources": [
+    {
+      "id": "afi-guide-acquisition",
+      "title": "Guide AFI — acquisition",
+      "url": "https://www.afi.nat.tn/exemple-guide.pdf",
+      "reference": "AFI — guide officiel d’acquisition",
+      "date": "2026-11-28",
+      "tags": ["acquisition", "procédure", "documents"],
+      "enabled": false
+    },
+    {
+      "id": "afi-copie-locale",
+      "title": "Document AFI autorisé",
+      "path": "documents/raw/document-afi.pdf",
+      "reference": "Document AFI — copie locale autorisée",
+      "tags": ["AFI"],
+      "enabled": false
+    }
+  ]
+}

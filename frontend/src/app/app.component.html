@@ -1,0 +1,9 @@
+<header class="platform-bar" [attr.dir]="rtl?'rtl':'ltr'">
+  <a class="platform-brand" href="#/dalila" (click)="activate('dalila')"><img src="brand/afi-logo.png" alt="AFI" width="42" height="42"><span>{{rtl?'مساعدو الوكالة':'Assistants AFI'}}</span></a>
+  <nav class="assistant-navigation" [attr.aria-label]="rtl?'اختيار المساعد':'Choisir un assistant'">
+    <a href="#/dalila" (click)="activate('dalila')" [class.current]="section==='dalila'" [attr.aria-current]="section==='dalila'?'page':null"><strong>Dalila</strong><small>{{rtl?'الاستثمار والأراضي':'Investissement & terrains'}}</small></a>
+    <a href="#/touhemi" (click)="activate('touhemi')" [class.current]="section==='touhemi'" [attr.aria-current]="section==='touhemi'?'page':null"><strong>Touhemi</strong><small>{{rtl?'الصفقات العمومية':'Marchés publics'}}</small></a>
+  </nav>
+</header>
+<section [hidden]="section!=='dalila'" aria-label="Dalila"><app-dalila /></section>
+<section [hidden]="section!=='touhemi'" aria-label="Touhemi"><app-touhemi /></section>

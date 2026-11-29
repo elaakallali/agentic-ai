@@ -7,15 +7,19 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-*/
 .pytest_cache/
 .ruff_cache/
 htmlcov/
 .coverage
+.venv-windows/
 
 # Node
 node_modules/
 dist/
 .vite/
+.angular/
+out-tsc/
 coverage/
 
 # IDE and OS
@@ -29,6 +33,8 @@ logs/
 uploads/
 documents/processed/*
 !documents/processed/.gitkeep
+!documents/processed/afi_demo.json
+documents/learning/
 database/dumps/*
 !database/dumps/.gitkeep
 
@@ -40,3 +46,13 @@ database/dumps/*
 *.xlsx
 *.mp4
 
+# Downloaded local model weights
+backend/models/
+
+# Touhemi originals, source material and local SQLite store
+data/touhemi/*
+!data/touhemi/README.md
+
+# Generated Knowledge Graph artifacts
+knowledge_graph/data/generated/*.ttl
+knowledge_graph/data/generated/*.json

@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from app.schemas.common import SourceReference
 from app.schemas.lot import LotResult
 
-LanguageCode = Literal["fr", "ar", "tn-ar", "tn-latn", "en"]
+LanguageCode = Literal["fr", "ar", "tn-ar", "tn-latn", "en", "dz", "ly", "de", "tr"]
 Intent = Literal[
     "search_lots",
     "compare_zones",

@@ -1,0 +1,109 @@
+
+@prefix afi: <https://afi.nat.tn/ontology/dalila#> .
+@prefix inv: <https://afi.nat.tn/ontology/dalila-investment#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# ONTOLOGY DECLARATION
+#################################################################
+
+inv: a owl:Ontology ;
+    owl:imports <https://afi.nat.tn/ontology/dalila> ;
+    rdfs:label "Dalila Investment Ontology"@en ;
+    rdfs:comment
+        "Ontology module for representing investor needs and investment-related information derived from AFI data."@en .
+
+#################################################################
+# INVESTOR NEED IDENTIFICATION
+#################################################################
+
+inv:needRecordId a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:integer ;
+    rdfs:label "need record identifier"@en .
+
+#################################################################
+# INVESTOR REQUIREMENTS
+#################################################################
+
+inv:numberOfQuestions a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:integer ;
+    rdfs:label "number of questions"@en .
+
+inv:requestedLocationsText a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:string ;
+    rdfs:label "requested locations text"@en .
+
+inv:requestedArea a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:integer ;
+    rdfs:label "requested area"@en ;
+    rdfs:comment "Area value as stored in AFI database; unit not yet verified."@en .
+
+inv:requestedSectorsText a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:string ;
+    rdfs:label "requested sectors text"@en .
+
+inv:requestedBudgetAmount a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "requested budget amount"@en ;
+    rdfs:comment "Budget value as stored in AFI database; currency not yet verified."@en .
+
+#################################################################
+# INVESTOR QUESTIONS AND ANALYSIS
+#################################################################
+
+inv:investorQuestions a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:string ;
+    rdfs:label "investor questions"@en .
+
+inv:generatedAnalysis a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:string ;
+    rdfs:label "generated analysis"@en .
+
+inv:analysisDate a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "analysis date"@en .
+
+inv:analysisCount a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:integer ;
+    rdfs:label "analysis count"@en .
+
+#################################################################
+# LANGUAGE AND ACTIVITY
+#################################################################
+
+inv:preferredLanguage a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:string ;
+    rdfs:label "preferred language"@en .
+
+inv:lastActivityDate a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "last activity date"@en .
+
+#################################################################
+# RECORD METADATA
+#################################################################
+
+inv:recordCreatedAt a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "record creation date"@en .
+
+inv:recordUpdatedAt a owl:DatatypeProperty ;
+    rdfs:domain afi:InvestorNeed ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "record update date"@en .

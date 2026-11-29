@@ -1,0 +1,34 @@
+[
+  {
+    "id": "demo-acquisition-01",
+    "title": "Préparer une demande d’acquisition",
+    "content": "Pour préparer une demande, le porteur de projet rassemble une présentation du projet, les informations juridiques de l’entreprise, le secteur d’activité, la surface recherchée et la zone souhaitée. La liste définitive des pièces doit être confirmée auprès de l’AFI.",
+    "reference": "Corpus Dalila de démonstration — acquisition — à valider par l’AFI",
+    "url": null,
+    "tags": ["procédure", "acquisition", "documents", "pièces", "procedure", "apply", "الوثائق", "الإجراءات", "wra9", "kifech"]
+  },
+  {
+    "id": "demo-services-01",
+    "title": "Services présentés par Dalila",
+    "content": "Dalila oriente l’investisseur vers les zones industrielles, aide à préciser les critères de recherche et présente les informations documentaires disponibles. Une confirmation humaine reste nécessaire pour toute démarche officielle.",
+    "reference": "Corpus Dalila de démonstration — services — à valider par l’AFI",
+    "url": null,
+    "tags": ["AFI", "services", "orientation", "investisseur", "خدمات", "الوكالة", "service"]
+  },
+  {
+    "id": "demo-selection-01",
+    "title": "Critères de recherche d’un terrain industriel",
+    "content": "La recherche peut tenir compte de la surface, du gouvernorat, du secteur industriel et de la proximité d’un port, d’un aéroport, d’une autoroute ou d’une gare. Les disponibilités et les prix proviennent de la base de données des terrains.",
+    "reference": "Corpus Dalila de démonstration — recherche de terrain",
+    "url": null,
+    "tags": ["terrain", "zone", "surface", "port", "aéroport", "autoroute", "land", "industrial", "أرض", "منطقة", "terrain"]
+  },
+  {
+    "id": "demo-safety-01",
+    "title": "Validation des informations",
+    "content": "Les réponses de Dalila servent à l’orientation. Les procédures, pièces, délais, prix et disponibilités doivent être vérifiés auprès des services compétents avant toute décision.",
+    "reference": "Corpus Dalila de démonstration — règle de prudence",
+    "url": null,
+    "tags": ["validation", "source", "délai", "prix", "disponibilité", "confirmation", "تحقق"]
+  }
+]
