@@ -257,6 +257,21 @@ LLM_NUM_GPU=99
 RAG_CORPUS_PATH=../documents/processed/afi_demo.json
 LEARNING_JOURNAL_PATH=../documents/learning/journal.jsonl
 WHISPER_MODEL_PATH=models/whisper-base
+
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=afi_dalila
+DB_USER=root
+DB_PASSWORD=
+
+FUSEKI_BASE_URL=http://127.0.0.1:3030
+FUSEKI_DATASET=dalila
+FUSEKI_TIMEOUT_SECONDS=10
+
+SEMANTIC_SEARCH_ENABLED=true
+SEMANTIC_MODEL_NAME=paraphrase-multilingual-MiniLM-L12-v2
+SEMANTIC_TOP_K=3
+SEMANTIC_THRESHOLD=0.35
 ```
 
 Ne jamais commiter `.env` : il peut contenir des identifiants MariaDB ou des clés privées.
@@ -299,7 +314,17 @@ backend/models/whisper-base/tokenizer.json
 
 `whisper-base` limite l’espace disque et la RAM. `whisper-large-v3-turbo` est plus précis mais beaucoup plus lourd.
 
-### 7. Installer le frontend
+### 7. Installer la recherche sémantique
+
+La dépendance `sentence-transformers` est incluse dans `backend/requirements.txt`. Le modèle multilingue est téléchargé automatiquement lors de la première génération de l’index. Fuseki et le dataset `dalila` doivent être accessibles avant cette commande :
+
+```powershell
+.\.venv-win\Scripts\python.exe knowledge_graph\semantic\knowledge_index.py
+```
+
+Le fichier généré est `knowledge_graph/data/generated/knowledge_embeddings.json`. Le modèle et l’index restent locaux et ne doivent pas être commités.
+
+### 8. Installer le frontend
 
 ```powershell
 npm install
@@ -307,15 +332,33 @@ npm install
 
 ## Lancement de la plateforme
 
-Trois services doivent rester ouverts simultanément.
+Quatre services doivent rester ouverts simultanément. MariaDB n’est nécessaire à l’exécution que pour régénérer le RDF ; le chatbot interroge ensuite Fuseki.
 
-### Terminal 1 — Ollama
+### Terminal 1 — Apache Jena Fuseki
+
+Depuis le dossier dans lequel Fuseki a été extrait :
+
+```powershell
+.\fuseki-server.bat
+```
+
+Vérification : <http://127.0.0.1:3030/>
+
+Le dataset doit porter exactement le nom `dalila`. Si la machine n’est pas encore préparée :
+
+1. ouvrir l’interface Fuseki ;
+2. choisir **Manage datasets**, puis **Add new dataset** ;
+3. créer le dataset persistant `dalila` ;
+4. ouvrir **upload data** et importer `knowledge_graph/data/generated/afi-knowledge-graph.ttl` ;
+5. vérifier que le graphe contient environ **156 977 triplets**.
+
+### Terminal 2 — Ollama
 
 ```powershell
 ollama list
 ```
 
-### Terminal 2 — Backend
+### Terminal 3 — Backend
 
 ```powershell
 cd "C:\chemin\vers\Dalila Platform\backend"
@@ -326,7 +369,7 @@ Vérification : <http://127.0.0.1:8000/docs>
 
 Un `404` sur `http://127.0.0.1:8000/` est normal : l’API n’expose pas de page d’accueil.
 
-### Terminal 3 — Frontend
+### Terminal 4 — Frontend
 
 Depuis la racine :
 
@@ -380,11 +423,32 @@ Invoke-RestMethod `
   "message": "…",
   "language": "tn-latn",
   "intent": "search_lots",
-  "results": [],
-  "sources": [],
-  "degraded_mode": false
+  "results": [
+    {
+      "id": 1,
+      "zone_id": "930601",
+      "zone_name": "SOUSSE I",
+      "lot_number": "1",
+      "surface_m2": 44220,
+      "price_per_m2": null,
+      "status": "unverified",
+      "latitude": null,
+      "longitude": null,
+      "reasons": ["Disponibilité actuelle à confirmer auprès de l’AFI."]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Knowledge Graph AFI — SOUSSE I",
+      "reference": "KG:zone:930601",
+      "url": null
+    }
+  ],
+  "degraded_mode": true
 }
 ```
+
+Le tableau `results` alimente directement les cartes Angular. `degraded_mode: true` indique que la formulation générative a été remplacée par une réponse déterministe sûre ; les faits récupérés depuis Fuseki restent disponibles.
 
 ## RAG documentaire
 
@@ -478,13 +542,11 @@ Ces URL ne représentent pas un serveur partagé. L’endpoint de mise à jour n
 
 ### État d’intégration
 
-Terminé : ontologies, génération RDF, client Fuseki configurable, SPARQL, retrievers, validations, adaptateur FastAPI, provenance dans `/chat`, branchement optionnel de la recherche sémantique et repli vers le RAG documentaire.
+Terminé : ontologies, génération RDF, client Fuseki configurable, SPARQL, retrievers, validations, adaptateur FastAPI, provenance dans `/chat`, recherche sémantique multilingue, repli vers le RAG documentaire et alimentation des cartes Angular avec les objets `LotResult` issus de Fuseki.
 
-À faire :
+Le parcours **Angular → FastAPI → Fuseki → Ollama** est validé. Une requête Arabizi contenant `soussa`, `sousa` ou `susa` est normalisée vers Sousse et peut afficher les lots de SOUSSE I et SOUSSE II. Chaque carte et chaque réponse rappellent que la disponibilité doit être confirmée auprès de l’AFI.
 
-- rendre Fuseki accessible à l’équipe ;
-- tester Angular → FastAPI → Fuseki → Ollama.
-- installer le modèle d’embeddings sur une machine disposant d’assez d’espace et évaluer la recherche sémantique sur davantage de requêtes multilingues.
+Pour une mise en production, il reste à déployer un Fuseki partagé et authentifié, puis à élargir l’évaluation multilingue sur des requêtes réelles.
 
 Il ne faut pas créer une deuxième API ou un deuxième chatbot.
 
@@ -554,6 +616,8 @@ cd backend
 
 État validé après l’intégration Knowledge Graph, du branchement sémantique et des cartes Angular alimentées par Fuseki : **136 tests réussis**.
 
+Le détail des contrôles est disponible dans [le rapport de validation runtime](docs/runtime-validation-report.md).
+
 ### Voix
 
 ```powershell
@@ -589,7 +653,7 @@ npm --workspace frontend run test:speech
 ## Scénario de démonstration
 
 1. Ouvrir Dalila et montrer le choix de langue.
-2. Envoyer : `Nlawwej 3la terrain industriel fi Sousse, surface 3000 m².`
+2. Envoyer : `Chneya les terrains disponibles fi soussa, surface 3000 m² ?`
 3. Montrer la détection de l’Arabizi, l’intention et les sources.
 4. Demander : `ما هي الوثائق المطلوبة لتقديم مطلب؟`
 5. Tester le microphone avec une phrase de 4 à 8 secondes.
@@ -612,7 +676,7 @@ Ne jamais commiter `.env`, les modèles, dumps ou graphes générés.
 ## Limites actuelles
 
 - corpus principal encore démonstratif ;
-- routes foncières non raccordées à une source AFI opérationnelle commune ;
+- routes foncières raccordées au Fuseki local, mais pas encore à un service AFI centralisé garantissant l’état en temps réel ;
 - Fuseki reste local et doit être démarré séparément pour chaque démonstration ;
 - recherche `sentence-transformers` branchée mais dépendante d’un modèle local non versionné ;
 - Arabizi et tunisien à évaluer sur davantage de données ;
