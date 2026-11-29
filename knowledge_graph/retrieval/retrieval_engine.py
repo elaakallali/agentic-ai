@@ -15,14 +15,14 @@ from knowledge_graph.retrieval.source_retriever import SourceRetriever
 class DalilaRetrievalEngine:
     """Unified entry point for Dalila's knowledge graph retrieval."""
 
-    def __init__(self):
-        self.zones = ZoneRetriever()
-        self.lots = LotRetriever()
-        self.services = NearbyServiceRetriever()
-        self.commodities = CommodityRetriever()
-        self.knowledge = KnowledgeRetriever()
-        self.investor_needs = InvestorNeedRetriever()
-        self.sources = SourceRetriever()
+    def __init__(self, client=None):
+        self.zones = ZoneRetriever(client)
+        self.lots = LotRetriever(client)
+        self.services = NearbyServiceRetriever(client)
+        self.commodities = CommodityRetriever(client)
+        self.knowledge = KnowledgeRetriever(client)
+        self.investor_needs = InvestorNeedRetriever(client)
+        self.sources = SourceRetriever(client)
 
     def search(self, category, **kwargs):
         """Route a retrieval request to the appropriate module."""

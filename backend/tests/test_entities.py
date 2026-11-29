@@ -45,6 +45,13 @@ def test_unknown_criteria_are_none() -> None:
     assert extract_search_criteria("Je cherche un terrain") == SearchCriteria()
 
 
+@pytest.mark.parametrize("alias", ["soussa", "sousa", "susa"])
+def test_extracts_sousse_arabizi_variants(alias: str) -> None:
+    criteria = extract_search_criteria(f"chneya les terrains fi {alias}?")
+
+    assert criteria.governorate == "Sousse"
+
+
 def test_criteria_can_be_serialized() -> None:
     assert SearchCriteria(surface_m2=3000, near="port").to_dict() == {
         "surface_m2": 3000,

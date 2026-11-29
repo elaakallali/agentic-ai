@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     rag_corpus_path: str | None = None
     learning_journal_path: str | None = None
     whisper_model_path: str = "models/whisper-base"
+    fuseki_base_url: str = "http://127.0.0.1:3030"
+    fuseki_dataset: str = "dalila"
+    fuseki_timeout_seconds: float = 10.0
+    semantic_search_enabled: bool = True
+    semantic_model_name: str = "paraphrase-multilingual-MiniLM-L12-v2"
+    semantic_top_k: int = 3
+    semantic_threshold: float = 0.35
 
     model_config = SettingsConfigDict(env_file=ROOT_ENV_FILE, extra="ignore")
 

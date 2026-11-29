@@ -34,13 +34,13 @@ class DalilaSemanticSearch:
         with open(INDEX_FILE, "r", encoding="utf-8") as file:
             return json.load(file)
 
-    def search(self, question, top_k=85, threshold=0.35):
+    def search(self, question, top_k=3, threshold=0.35):
 
         if not isinstance(question, str) or not question.strip():
             return []
 
         if not 1 <= top_k <= 100:
-            raise ValueError("top_k must be between 1 and 50.")
+            raise ValueError("top_k must be between 1 and 100.")
 
         if not -1 <= threshold <= 1:
             raise ValueError("Threshold must be between -1 and 1.")

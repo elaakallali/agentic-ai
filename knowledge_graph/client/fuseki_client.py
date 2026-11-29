@@ -1,4 +1,6 @@
 
+import os
+
 import requests
 
 
@@ -7,10 +9,16 @@ class FusekiClient:
 
     def __init__(
         self,
-        base_url="http://localhost:3030",
-        dataset="dalila",
-        timeout=30
+        base_url=None,
+        dataset=None,
+        timeout=None,
     ):
+        base_url = base_url or os.getenv(
+            "FUSEKI_BASE_URL", "http://127.0.0.1:3030"
+        )
+        dataset = dataset or os.getenv("FUSEKI_DATASET", "dalila")
+        timeout = timeout or float(os.getenv("FUSEKI_TIMEOUT_SECONDS", "10"))
+        base_url = base_url.rstrip("/")
         self.query_url = f"{base_url}/{dataset}/sparql"
         self.update_url = f"{base_url}/{dataset}/update"
         self.timeout = timeout

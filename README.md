@@ -1,198 +1,379 @@
 # Dalila Platform
 
-> Assistante agentique multilingue pour accompagner les investisseurs de
-> l’Agence Foncière Industrielle tunisienne.
+> Assistante conversationnelle multilingue destinée à accompagner les investisseurs dans la recherche de foncier industriel et les démarches de l’Agence Foncière Industrielle (AFI) en Tunisie.
 
 <p align="center">
-  <img src="docs/assets/dalila-mascot.png" alt="Dalila, mascotte virtuelle de l’AFI" width="320" />
+  <img src="docs/assets/dalila-mascot.png" alt="Dalila, assistante virtuelle de l’AFI" width="280" />
 </p>
 
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
-![Ollama](https://img.shields.io/badge/LLM-Ollama_local-black)
-![Tests](https://img.shields.io/badge/tests-86_passed-brightgreen)
+![Ollama](https://img.shields.io/badge/LLM-Gemma_3%3A1b_local-black)
+![Whisper](https://img.shields.io/badge/Voice-faster--whisper_base-4A90E2)
+![RDF](https://img.shields.io/badge/Knowledge_Graph-RDF%20%2F%20Fuseki-orange)
+![Tests](https://img.shields.io/badge/backend_tests-136_passed-brightgreen)
 
-## Pourquoi Dalila ?
+## Sommaire
 
-Trouver un terrain industriel demande de comprendre le projet, comparer des
-zones, consulter des données fiables et suivre plusieurs procédures. **Dalila**
-réunit ces étapes dans une expérience conversationnelle reliée à la carte AFI.
+- [Objectif](#objectif)
+- [Fonctionnalités](#fonctionnalités)
+- [Architecture](#architecture)
+- [Langues](#langues-prises-en-charge)
+- [Structure du dépôt](#structure-du-dépôt)
+- [Installation](#installation-locale-sous-windows)
+- [Lancement](#lancement-de-la-plateforme)
+- [API](#api-fastapi)
+- [RAG](#rag-documentaire)
+- [Knowledge Graph](#knowledge-graph-afi)
+- [Voix locale](#dictée-vocale-locale)
+- [Sécurité](#sécurité-et-confidentialité)
+- [Tests](#tests-et-validation)
+- [Démonstration](#scénario-de-démonstration)
+- [Limites](#limites-actuelles)
 
-L’assistante peut :
+## Objectif
 
-- comprendre une demande dans **8 langues** ;
-- gérer le tunisien en alphabet arabe et en Arabizi ;
-- extraire la surface, le secteur, la région et la proximité recherchée ;
-- retrouver des procédures et documents avec un RAG multilingue ;
-- citer les sources utilisées ;
-- protéger les données personnelles avant tout appel externe ;
-- rejeter les prix, surfaces, dates ou délais inventés par un LLM ;
-- continuer à répondre en mode texte si le LLM ou la voix est indisponible.
+Dalila centralise dans une seule interface :
+
+- la recherche de terrains et de zones industrielles ;
+- l’explication des procédures et des documents nécessaires ;
+- la consultation de sources AFI ;
+- une conversation multilingue adaptée au contexte tunisien ;
+- la saisie texte ou vocale ;
+- la protection des données personnelles ;
+- la génération locale des réponses avec un modèle open source.
+
+Le projet a été reconstruit pendant le Hackathon AGENTIC. Le dépôt contient une application Angular, une API FastAPI, un agent conversationnel, un RAG documentaire, une dictée Whisper locale, un module documentaire Touhemi et un Knowledge Graph AFI.
+
+## Fonctionnalités
+
+### Dalila — assistant investisseur
+
+- conversation via `POST /api/v1/chat` ;
+- détection automatique de la langue ;
+- détection de l’intention ;
+- extraction de la région, de la surface et d’autres critères ;
+- conservation du contexte de conversation ;
+- recherche RAG dans le corpus documentaire ;
+- génération locale avec Gemma via Ollama ;
+- réponses accompagnées de sources ;
+- mode dégradé si le LLM est indisponible ;
+- refus des demandes hors périmètre AFI ;
+- garde-fous contre les informations non confirmées ;
+- interface inspirée de l’identité visuelle AFI ;
+- affichage responsive et prise en charge RTL.
+
+### Recherche foncière
+
+- filtre par région et surface minimale ;
+- résultats structurés sous forme de cartes ;
+- distinction entre données de démonstration et données validées ;
+- aucune disponibilité ni aucun prix garanti sans source officielle.
+
+### Dictée vocale locale
+
+- capture du microphone dans Angular ;
+- sélection de la langue de dictée ;
+- transcription par `faster-whisper` ;
+- modèle `whisper-base` stocké localement ;
+- décodage avec FFmpeg en mono 16 kHz ;
+- aucun envoi automatique du texte au chatbot ;
+- texte transcrit modifiable avant l’envoi ;
+- sérialisation des inférences pour limiter la consommation CPU/RAM.
+
+### Touhemi — documents et marchés publics
+
+- second assistant dans la navigation Angular ;
+- import contrôlé de PDF, DOCX et XLSX ;
+- consultation des documents et du texte extrait ;
+- recherche dans les documents ;
+- vérification des modèles locaux disponibles.
+
+### Knowledge Graph AFI
+
+- ontologie OWL/RDF modulaire ;
+- génération du graphe depuis MariaDB ;
+- client Apache Jena Fuseki ;
+- requêtes SPARQL ;
+- retrievers pour les zones, lots, services, commodités, connaissances, besoins investisseurs et sources ;
+- première recherche sémantique multilingue ;
+- scripts de validation de l’ontologie et des données.
+
+## Architecture
+
+```text
+Utilisateur
+    │
+    ▼
+Angular 21 — interface Dalila / Touhemi
+    │ HTTP / JSON — /api/v1/*
+    ▼
+FastAPI
+    ├── confidentialité et anonymisation
+    ├── détection de langue et d’intention
+    ├── extraction d’entités et contexte conversationnel
+    ├── RAG documentaire et recherche zones / lots
+    ├── dictée faster-whisper + FFmpeg
+    ├── documents Touhemi
+    └── orchestrateur agentique
+            │
+            ▼
+       Ollama — Gemma 3:1b
+
+Knowledge Graph
+    MariaDB → génération RDF → Apache Jena Fuseki
+                               └── RetrievalEngine / SPARQL
+```
+
+### Parcours d’une question
+
+```text
+Question utilisateur
+  → masquage des données personnelles
+  → détection de la langue et de l’intention
+  → extraction des critères
+  → recherche RAG ou structurée
+  → construction du contexte avec sources
+  → génération Gemma locale
+  → contrôles de fiabilité
+  → réponse structurée à Angular
+```
+
+Le Knowledge Graph est raccordé à FastAPI par un adaptateur interne avec repli automatique vers le RAG documentaire lorsque Fuseki est indisponible. Le point d’entrée public reste `/api/v1/chat` : le frontend n’interroge jamais directement MariaDB ou Fuseki.
 
 ## Langues prises en charge
 
-| Langue | Code API | Exemple |
-|---|---:|---|
-| Français | `fr` | Où trouver un terrain industriel ? |
-| Arabe standard | `ar` | أين أجد أرضًا صناعية؟ |
-| Tunisien — arabe | `tn-ar` | وين نلقى أرض صناعية؟ |
-| Tunisien — Arabizi | `tn-latn` | win nal9a terrain industriel? |
-| Anglais | `en` | Where can I find industrial land? |
-| Algérien | `dz` | واش كاين أرض صناعية؟ |
-| Libyen | `ly` | نبي نلقى أرض صناعية |
-| Allemand | `de` | Wo finde ich ein Industriegrundstück? |
-| Turc | `tr` | Sanayi arsasını nerede bulabilirim? |
+| Langue | Code | Exemple |
+|---|---|---|
+| Français | `fr` | Quels documents faut-il pour déposer une demande ? |
+| Arabe | `ar` | ما هي الوثائق المطلوبة لتقديم المطلب؟ |
+| Tunisien en arabe | `tn-ar` | شنوة الأوراق اللازمة باش نقدّم مطلب؟ |
+| Tunisien en Arabizi | `tn-latn` | Chnouma les documents bech n9adem demande ? |
+| Anglais | `en` | Which documents are required for an application? |
 
-Le jury demande huit langues. Le tunisien possède deux variantes d’écriture,
-ce qui donne **neuf codes techniques** dans le contrat API.
+La détection du tunisien et de l’Arabizi repose sur des heuristiques transparentes complétées par le LLM. Les résultats doivent continuer à être évalués avec des exemples réels.
 
-## Parcours principal
+## Principes de confiance
 
-```text
-Investisseur
-     │
-     ▼
-Interface React + carte AFI
-     │  POST /api/v1/chat
-     ▼
-API FastAPI
-     │
-     ├── anonymisation des données personnelles
-     ├── détection de langue et d’intention
-     ├── extraction des critères du projet
-     ├── recherche MariaDB des terrains
-     ├── recherche documentaire RAG
-     ├── génération locale avec Ollama
-     └── contrôle anti-hallucination + citations
-            │
-            ▼
-Réponse, terrains structurés et sources
-```
+1. Le LLM formule les réponses ; il ne constitue pas une source officielle.
+2. Les sources AFI, MariaDB et le Knowledge Graph fournissent les faits.
+3. La présence d’un lot dans le graphe ne signifie pas qu’il est actuellement disponible.
+4. Les prix, statuts et disponibilités doivent être confirmés auprès de l’AFI.
+5. Une information non trouvée doit être signalée, jamais inventée.
+6. Les informations personnelles sont masquées avant les traitements qui n’en ont pas besoin.
+7. Une panne d’Ollama, de Fuseki ou de la voix ne doit pas empêcher le parcours texte minimal.
 
-### Principes de confiance
-
-1. **MariaDB est la source de vérité** pour les prix, surfaces, statuts et
-   disponibilités.
-2. Le LLM formule et explique ; il ne crée jamais un terrain ou un prix.
-3. Une réponse LLM sans source RAG est rejetée.
-4. Les données personnelles détectées sont masquées avant un appel externe.
-5. Une lacune documentaire devient une proposition à valider, jamais une
-   connaissance publiée automatiquement.
-
-## Architecture du dépôt
+## Structure du dépôt
 
 ```text
 Dalila Platform/
-├── backend/             API FastAPI, agent, sécurité et RAG
-├── frontend/            React, TypeScript, carte et conversation
-├── contracts/           contrat OpenAPI partagé
-├── database/            schéma, imports et requêtes MariaDB
-├── documents/           sources, ingestion et corpus RAG
-├── knowledge_graph/     ontologie OWL/RDF et requêtes SPARQL
-├── docs/                architecture, workflow et démonstration
-└── tests/               scénarios transverses
+├── backend/                 API FastAPI et logique métier
+│   ├── app/
+│   │   ├── agent/           langues, intentions, entités, sécurité, orchestration
+│   │   ├── api/routes/      chat, santé, zones, lots, voix et Touhemi
+│   │   ├── core/            configuration
+│   │   ├── rag/             ingestion et retrieval documentaire
+│   │   └── schemas/         contrats Pydantic
+│   ├── models/              modèles locaux ignorés par Git
+│   └── tests/               tests automatisés backend
+├── frontend/                application Angular 21
+├── knowledge_graph/
+│   ├── ontology/            cinq ontologies Turtle
+│   ├── client/              client Fuseki
+│   ├── queries/             requêtes SPARQL
+│   ├── retrieval/           DalilaRetrievalEngine et retrievers
+│   ├── semantic/            recherche sémantique expérimentale
+│   └── validation/          scripts de validation
+├── documents/               corpus, sources et journal d’apprentissage
+├── database/                scripts et documentation MariaDB
+├── contracts/               contrat OpenAPI
+├── docs/                    architecture, démo et workflow
+├── .env.example             exemple sans secrets
+└── package.json             scripts npm Angular
 ```
 
-Documentation utile :
+Documentation complémentaire :
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Contrat OpenAPI](contracts/openapi.yaml)
 - [Plan de démonstration](docs/DEMO_PLAN.md)
 - [Workflow de l’équipe](docs/TEAM_WORKFLOW.md)
-- [Passation du membre 3](docs/MEMBER3_HANDOFF.md)
-- [Documents et apprentissage contrôlé](documents/README.md)
+- [Passation Agent/RAG](docs/MEMBER3_HANDOFF.md)
+- [Corpus documentaire](documents/README.md)
+- [Knowledge Graph](knowledge_graph/README.md)
 
-## Démarrage rapide
+## Installation locale sous Windows
 
-### 1. Prérequis
+### Prérequis
 
-- Python 3.11 ou plus récent ;
-- Node.js 20 ou plus récent ;
-- MariaDB pour les données réelles ;
-- Ollama pour le modèle local.
+- Git ;
+- Python 3.12 recommandé ;
+- Node.js LTS et npm ;
+- Ollama ;
+- FFmpeg pour la voix ;
+- MariaDB pour les données réelles et la régénération RDF ;
+- Java et Apache Jena Fuseki pour le Knowledge Graph local.
 
-### 2. Configuration
+### 1. Cloner et ouvrir le projet
 
-Depuis la racine du projet :
+```powershell
+git clone https://github.com/elaakallali/agentic-ai.git
+cd agentic-ai
+```
+
+La branche d’intégration utilisée pendant le hackathon est `feature/agent-rag`.
+
+### 2. Créer l’environnement Python
+
+```powershell
+py -3.12 -m venv .venv-win
+.\.venv-win\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r backend\requirements.txt
+```
+
+### 3. Configurer l’application
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Ne jamais commiter `.env`. Il peut contenir un mot de passe MariaDB ou un token
-de fournisseur externe.
-
-Configuration locale Ollama recommandée :
+Configuration locale principale :
 
 ```env
+APP_ENV=development
+FRONTEND_ORIGIN=http://localhost:5173
+
 LLM_PROVIDER=ollama
 LLM_MODEL=gemma3:1b
 LLM_BASE_URL=http://127.0.0.1:11434/api/chat
 LLM_API_KEY=
+LLM_TIMEOUT_SECONDS=60
+LLM_NUM_CTX=1024
+LLM_NUM_PREDICT=512
+LLM_NUM_GPU=99
+
+RAG_CORPUS_PATH=../documents/processed/afi_demo.json
+LEARNING_JOURNAL_PATH=../documents/learning/journal.jsonl
+WHISPER_MODEL_PATH=models/whisper-base
 ```
 
-### 3. Backend
+Ne jamais commiter `.env` : il peut contenir des identifiants MariaDB ou des clés privées.
 
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+### 4. Installer Ollama et Gemma
 
-Points d’accès :
-
-| Méthode | URL | Rôle |
-|---|---|---|
-| `GET` | `/api/v1/health` | état du backend |
-| `GET` | `/api/v1/zones` | zones industrielles |
-| `GET` | `/api/v1/lots` | recherche structurée de terrains |
-| `POST` | `/api/v1/chat` | conversation Dalila |
-| `GET` | `/docs` | documentation interactive FastAPI |
-
-### 4. Frontend
-
-Dans un deuxième terminal :
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-L’interface est servie par défaut sur `http://localhost:5173`.
-
-### 5. Ollama
-
-Télécharger puis tester le modèle :
+Installer Ollama depuis <https://ollama.com/download>, puis :
 
 ```powershell
 ollama pull gemma3:1b
-ollama run gemma3:1b
+ollama list
 ```
 
-Ollama répond localement sur `http://127.0.0.1:11434`. Un compte Ollama n’est
-pas nécessaire pour le fonctionnement local.
+Le modèle est servi localement sur `http://127.0.0.1:11434`.
 
-## Exemple de requête
+### 5. Installer FFmpeg
+
+```powershell
+winget install --id Gyan.FFmpeg.Essentials --exact
+ffmpeg -version
+```
+
+Le backend sait aussi détecter une installation WinGet lorsque VS Code possède encore un ancien `PATH`.
+
+### 6. Télécharger Whisper Base
+
+Le modèle est ignoré par Git. Depuis la racine :
+
+```powershell
+.\.venv-win\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='Systran/faster-whisper-base', local_dir='backend/models/whisper-base')"
+```
+
+Fichiers essentiels :
+
+```text
+backend/models/whisper-base/model.bin
+backend/models/whisper-base/config.json
+backend/models/whisper-base/tokenizer.json
+```
+
+`whisper-base` limite l’espace disque et la RAM. `whisper-large-v3-turbo` est plus précis mais beaucoup plus lourd.
+
+### 7. Installer le frontend
+
+```powershell
+npm install
+```
+
+## Lancement de la plateforme
+
+Trois services doivent rester ouverts simultanément.
+
+### Terminal 1 — Ollama
+
+```powershell
+ollama list
+```
+
+### Terminal 2 — Backend
+
+```powershell
+cd "C:\chemin\vers\Dalila Platform\backend"
+..\.venv-win\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+Vérification : <http://127.0.0.1:8000/docs>
+
+Un `404` sur `http://127.0.0.1:8000/` est normal : l’API n’expose pas de page d’accueil.
+
+### Terminal 3 — Frontend
+
+Depuis la racine :
+
+```powershell
+npm run dev
+```
+
+- Dalila : <http://127.0.0.1:5173/#/dalila>
+- Touhemi : <http://127.0.0.1:5173/#/touhemi>
+
+Le proxy Angular transmet `/api/*` vers `http://127.0.0.1:8000`.
+
+## API FastAPI
+
+Base locale : `http://127.0.0.1:8000/api/v1`
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| `GET` | `/health` | santé du backend |
+| `GET` | `/zones` | liste des zones |
+| `GET` | `/lots` | recherche de lots |
+| `POST` | `/chat` | conversation Dalila |
+| `POST` | `/voice/transcribe` | transcription locale |
+| `GET` | `/touhemi/health` | santé de Touhemi |
+| `GET` | `/touhemi/models` | modèles locaux disponibles |
+| `GET` | `/touhemi/documents` | documents importés |
+| `POST` | `/touhemi/documents` | import documentaire |
+| `GET` | `/touhemi/documents/{id}` | texte extrait |
+| `GET` | `/touhemi/documents/{id}/original` | document original |
+| `GET` | `/touhemi/search` | recherche documentaire |
+| `GET` | `/docs` | Swagger UI, hors `/api/v1` |
+
+### Exemple Chat
 
 ```powershell
 $body = @{
-  message = "N7eb na3mel usine agroalimentaire, nlawwej 3la terrain 3000 m² 9rib lel port."
+  message = "Nlawwej 3la terrain industriel fi Sousse, surface 3000 m²."
   language = "tn-latn"
   history = @()
-} | ConvertTo-Json
+} | ConvertTo-Json -Depth 5
 
 Invoke-RestMethod `
   -Method Post `
-  -Uri http://localhost:8000/api/v1/chat `
+  -Uri http://127.0.0.1:8000/api/v1/chat `
   -ContentType "application/json" `
   -Body $body
 ```
-
-Réponse contractuelle :
 
 ```json
 {
@@ -205,102 +386,252 @@ Réponse contractuelle :
 }
 ```
 
-## RAG et sources AFI
+## RAG documentaire
 
-Le pipeline accepte des fichiers texte, des PDF et des URL publiques approuvées.
-Chaque fragment conserve son titre, sa référence, sa date, sa page et son lien.
+Le RAG recherche les fragments pertinents avant d’appeler Gemma :
+
+```text
+Question → normalisation → recherche de fragments → contexte + sources
+         → Gemma → réponse contrôlée → citations
+```
+
+Corpus de démonstration : `documents/processed/afi_demo.json`.
 
 ```powershell
 cd backend
-python -m app.rag.ingestion `
-  --config ../documents/sources.json `
-  --output ../documents/processed/afi_corpus.json
+..\.venv-win\Scripts\python.exe -m app.rag.ingestion `
+  --config ..\documents\sources.json `
+  --output ..\documents\processed\afi_corpus.json
 ```
 
-Puis sélectionner le corpus dans `.env` :
+Les réponses du corpus de démonstration ne constituent pas une procédure officielle. Elles doivent être remplacées progressivement par des sources AFI validées.
 
-```env
-RAG_CORPUS_PATH=../documents/processed/afi_corpus.json
+## Knowledge Graph AFI
+
+Le travail de la branche `hamma` est intégré dans le dépôt.
+
+### Ontologie
+
+Les cinq modules sont dans `knowledge_graph/ontology/` :
+
+- `dalila-core.ttl` ;
+- `dalila-geography.ttl` ;
+- `dalila-proximity.ttl` ;
+- `dalila-investment.ttl` ;
+- `dalila-knowledge.ttl`.
+
+État validé :
+
+- 553 triples d’ontologie ;
+- 21 classes OWL ;
+- 15 propriétés objet ;
+- 93 propriétés de données ;
+- aucune erreur détectée.
+
+### Données du graphe de développement
+
+| Entité | Volume observé |
+|---|---:|
+| Zones industrielles | 185 |
+| Lots | 6 579 |
+| Commodités | 1 501 |
+| Services de proximité | 1 628 |
+| Besoins investisseurs | 38 |
+| Entrées de connaissance | 85 |
+| Sources | 150 |
+
+Le graphe contenait environ 156 977 triples. Les RDF générés sont exclus de Git.
+
+### Génération RDF
+
+Après configuration de MariaDB dans `.env` :
+
+```powershell
+.\.venv-win\Scripts\python.exe knowledge_graph\generate_graph.py
 ```
+
+Sortie : `knowledge_graph/data/generated/afi-knowledge-graph.ttl`.
+
+### Fuseki
+
+Endpoints locaux de développement :
+
+```text
+http://localhost:3030/
+http://localhost:3030/dalila/sparql
+http://localhost:3030/dalila/update
+```
+
+Ces URL ne représentent pas un serveur partagé. L’endpoint de mise à jour ne doit pas être exposé publiquement sans authentification.
+
+### RetrievalEngine
+
+`knowledge_graph/retrieval/retrieval_engine.py` expose `DalilaRetrievalEngine` pour :
+
+- `zones` ;
+- `lots` ;
+- `services` ;
+- `commodities` ;
+- `knowledge` ;
+- `investor_needs` ;
+- `sources`.
+
+### État d’intégration
+
+Terminé : ontologies, génération RDF, client Fuseki configurable, SPARQL, retrievers, validations, adaptateur FastAPI, provenance dans `/chat`, branchement optionnel de la recherche sémantique et repli vers le RAG documentaire.
+
+À faire :
+
+- rendre Fuseki accessible à l’équipe ;
+- tester Angular → FastAPI → Fuseki → Ollama.
+- installer le modèle d’embeddings sur une machine disposant d’assez d’espace et évaluer la recherche sémantique sur davantage de requêtes multilingues.
+
+Il ne faut pas créer une deuxième API ou un deuxième chatbot.
+
+### Qualité des données connue
+
+- 24 lots sans zone correspondante ;
+- 103 commodités sans correspondance ;
+- 83 lots avec superficie nulle ;
+- 30 lots avec superficie négative liée à une valeur source nulle ;
+- codes métier et statuts à ne pas interpréter sans dictionnaire officiel.
+
+## Dictée vocale locale
+
+```text
+Navigateur → MediaRecorder → POST /voice/transcribe
+           → FFmpeg → PCM mono 16 kHz
+           → faster-whisper-base → brouillon modifiable
+```
+
+La conversion FFmpeg contourne les incompatibilités entre certaines versions de PyAV et `faster-whisper`.
+
+| Statut | Signification |
+|---|---|
+| `200` | transcription réussie |
+| `400` | audio vide, illisible ou rejeté |
+| `415` | format audio non accepté |
+| `422` | aucune parole fiable détectée |
+| `429` | moteur occupé |
+| `503` | modèle ou moteur local indisponible |
+
+Le premier appel peut être plus lent pendant le chargement du modèle.
+
+## Sécurité et confidentialité
+
+- `.env`, modèles, dumps SQL, PDF et artefacts générés ignorés par Git ;
+- masquage des e-mails, téléphones et données personnelles ;
+- aucune conversation utilisée pour entraîner automatiquement le modèle ;
+- Ollama et Whisper exécutés localement ;
+- limites de taille sur fichiers et enregistrements ;
+- validation du type et de l’en-tête des médias ;
+- erreurs internes non exposées au navigateur ;
+- accès direct du frontend à MariaDB et Fuseki interdit ;
+- endpoint d’update Fuseki à protéger ;
+- réponses sensibles accompagnées de prudence et de provenance.
 
 ## Apprentissage contrôlé
 
-Une question sans source pertinente crée une proposition anonymisée `pending`.
-Un expert AFI peut l’approuver, la rejeter ou annuler une approbation. Le journal
-est append-only afin de préserver l’historique des décisions.
+Une question sans source pertinente peut créer une proposition anonymisée en attente de validation. Le journal est append-only.
 
 ```powershell
 cd backend
-python -m app.agent.learning `
-  --journal ../documents/learning/journal.jsonl `
+..\.venv-win\Scripts\python.exe -m app.agent.learning `
+  --journal ..\documents\learning\journal.jsonl `
   list
 ```
 
-Consulter [documents/README.md](documents/README.md) pour les commandes de revue,
-rollback et export.
+Voir [documents/README.md](documents/README.md).
 
-## Tests et évaluation
+## Tests et validation
 
-### Suite automatisée
-
-```powershell
-cd backend
-python -m pytest tests -q
-```
-
-État actuel : **86 tests réussis**.
-
-### Évaluation jury hors ligne
+### Backend
 
 ```powershell
 cd backend
-python -m app.evaluation
+..\.venv-win\Scripts\python.exe -m pytest -q
 ```
 
-Cette commande ne consomme aucun token et vérifie :
+État validé après l’intégration Knowledge Graph, du branchement sémantique et des cartes Angular alimentées par Fuseki : **136 tests réussis**.
 
-- les neuf variantes linguistiques ;
-- la récupération de la même source dans plusieurs langues ;
-- l’anonymisation des données personnelles ;
-- le rejet des chiffres inventés ;
-- le rejet d’une réponse sans source ;
-- la latence du pipeline local.
+### Voix
 
-## Répartition de l’équipe
+```powershell
+cd backend
+..\.venv-win\Scripts\python.exe -m pytest tests\test_voice.py -q
+```
 
-| Membre | Responsabilités principales |
-|---|---|
-| Membre 1 | MariaDB, API métier, ontologie OWL/RDF, SPARQL et intégration |
-| Membre 2 | React, carte AFI, expérience utilisateur, RTL et voix |
-| Membre 3 | Agent, multilingue, confidentialité, RAG, citations, garde-fous et apprentissage contrôlé |
+### Ontologies
 
-Les changements du contrat [OpenAPI](contracts/openapi.yaml) doivent être
-coordonnés entre les trois membres.
+```powershell
+.\.venv-win\Scripts\python.exe knowledge_graph\validation\validate_all_ontologies.py
+```
+
+### Frontend
+
+```powershell
+npm run typecheck
+npm run build
+npm --workspace frontend run test:speech
+```
+
+### Validation manuelle minimale
+
+- une question dans chacune des cinq langues ;
+- une recherche par région et surface ;
+- une procédure avec source ;
+- une question hors périmètre ;
+- une demande contenant un e-mail et un téléphone ;
+- une indisponibilité temporaire d’Ollama ;
+- une dictée française, arabe ou anglaise ;
+- l’affichage mobile et RTL.
+
+## Scénario de démonstration
+
+1. Ouvrir Dalila et montrer le choix de langue.
+2. Envoyer : `Nlawwej 3la terrain industriel fi Sousse, surface 3000 m².`
+3. Montrer la détection de l’Arabizi, l’intention et les sources.
+4. Demander : `ما هي الوثائق المطلوبة لتقديم مطلب؟`
+5. Tester le microphone avec une phrase de 4 à 8 secondes.
+6. Montrer que la transcription reste modifiable.
+7. Montrer Touhemi et l’import documentaire.
+8. Présenter l’ontologie et les résultats récupérés depuis Fuseki par `/api/v1/chat`.
+9. Préciser qu’un prix ou une disponibilité non confirmés ne sont jamais garantis.
+
+## Workflow Git
+
+Branches utilisées :
+
+- `main` : version stable ;
+- `elaa` : contribution frontend ;
+- `hamma` : Knowledge Graph ;
+- `feature/agent-rag` : branche d’intégration.
+
+Ne jamais commiter `.env`, les modèles, dumps ou graphes générés.
 
 ## Limites actuelles
 
-- Les routes zones et lots attendent encore leur raccordement aux données
-  MariaDB réelles.
-- Le corpus inclus est un corpus de démonstration à remplacer par des sources
-  AFI officielles validées.
-- La détection des dialectes repose sur des heuristiques transparentes ; elle
-  doit être enrichie avec davantage de phrases validées par des locuteurs.
-- La voix, la carte finale et l’ontologie complète sont intégrées par les autres
-  membres de l’équipe.
-- Hugging Face peut nécessiter des crédits ; Ollama assure le mode local sans
-  dépendance à ces crédits.
+- corpus principal encore démonstratif ;
+- routes foncières non raccordées à une source AFI opérationnelle commune ;
+- Fuseki reste local et doit être démarré séparément pour chaque démonstration ;
+- recherche `sentence-transformers` branchée mais dépendante d’un modèle local non versionné ;
+- Arabizi et tunisien à évaluer sur davantage de données ;
+- `whisper-base` léger mais moins précis sur les dialectes ;
+- anomalies documentées dans les données de lots ;
+- statuts, prix et disponibilités à confirmer auprès de l’AFI ;
+- déploiement, authentification Fuseki et persistance de production à réaliser.
 
-## Sécurité
+## Équipe et responsabilités
 
-- `.env`, PDF locaux, dumps SQL et journaux d’apprentissage sont ignorés par Git.
-- Les URL RAG privées ou locales sont bloquées.
-- Les téléchargements documentaires sont limités à 8 Mo.
-- Le contenu récupéré est traité comme une donnée non fiable et ne peut pas
-  remplacer les instructions système.
-- Les erreurs du LLM, du journal ou de la voix ne doivent jamais bloquer le
-  parcours texte.
+| Domaine | Responsabilités |
+|---|---|
+| Frontend | Angular, expérience AFI, responsive, RTL, affichage des sources |
+| Agent IA | multilingue, intentions, entités, contexte, confidentialité, RAG, Ollama |
+| Voix | capture navigateur, FFmpeg, faster-whisper, brouillon modifiable |
+| Knowledge Graph | ontologie, RDF, Fuseki, SPARQL, retrieval, validation |
+| Données | MariaDB, qualité, actualisation et sources officielles |
+| Intégration | contrat API, tests de bout en bout et gestion des erreurs |
 
 ---
 
-**Dalila — comprendre le projet, retrouver les bonnes informations et guider
-l’investisseur sans inventer les faits.**
+**Dalila — comprendre le projet, retrouver les informations pertinentes et guider l’investisseur sans inventer les faits.**

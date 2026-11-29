@@ -1,12 +1,17 @@
 
-from sentence_transformers import SentenceTransformer
+import os
 
 
 class DalilaEmbeddingModel:
     """Multilingual sentence embedding model for Dalila."""
 
-    def __init__(self):
-        self.model_name = "paraphrase-multilingual-MiniLM-L12-v2"
+    def __init__(self, model_name=None):
+        from sentence_transformers import SentenceTransformer
+
+        self.model_name = model_name or os.getenv(
+            "SEMANTIC_MODEL_NAME",
+            "paraphrase-multilingual-MiniLM-L12-v2",
+        )
 
         print("Loading Dalila multilingual embedding model...")
 

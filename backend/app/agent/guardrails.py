@@ -10,7 +10,7 @@ from app.rag.retriever import RetrievedChunk
 
 NUMBER_RE = re.compile(r"(?<!\w)\d+(?:[.,]\d+)?(?!\w)")
 HIGH_RISK_PATTERNS = (
-    re.compile(r"\b(?:disponible|available|verfügbar|müsait)\b", re.IGNORECASE),
+    re.compile(r"\b(?:disponibles?|available|verfügbar|müsait)\b", re.IGNORECASE),
     re.compile(r"\b(?:prix|price|cost|preis|fiyat)\b", re.IGNORECASE),
     re.compile(r"(?:متاح|السعر|سعر)"),
 )
@@ -58,8 +58,12 @@ def validate_grounded_answer(
     # High-risk assertions are allowed only when at least one retrieved source
     # discusses that same category. MariaDB remains authoritative for live facts.
     if not UNCERTAINTY_PATTERN.search(answer):
+        # A positive availability claim is never safe: the graph contains
+        # historical records, not authoritative live availability.
+        if HIGH_RISK_PATTERNS[0].search(answer):
+            return GroundingCheck(False, "unsupported_high_risk_claim")
         source_text = " ".join(chunk.content for chunk in chunks)
-        for pattern in HIGH_RISK_PATTERNS:
+        for pattern in HIGH_RISK_PATTERNS[1:]:
             if pattern.search(answer) and not pattern.search(source_text):
                 return GroundingCheck(False, "unsupported_high_risk_claim")
 

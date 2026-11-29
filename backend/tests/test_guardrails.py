@@ -72,6 +72,28 @@ def test_accepts_explicit_uncertainty_about_availability() -> None:
     assert check.accepted is True
 
 
+def test_rejects_plural_unsupported_availability_claim() -> None:
+    check = validate_grounded_answer(
+        "Ces terrains sont disponibles.",
+        "Quels terrains sont disponibles ?",
+        [_chunk("Ce document présente des lots enregistrés historiquement.")],
+    )
+
+    assert check.accepted is False
+    assert check.reason == "unsupported_high_risk_claim"
+
+
+def test_rejects_availability_even_when_source_mentions_confirmation() -> None:
+    check = validate_grounded_answer(
+        "Ces terrains sont disponibles.",
+        "Quels terrains sont disponibles ?",
+        [_chunk("La disponibilité actuelle doit être confirmée auprès de l’AFI.")],
+    )
+
+    assert check.accepted is False
+    assert check.reason == "unsupported_high_risk_claim"
+
+
 def test_accepts_negative_availability_statement() -> None:
     check = validate_grounded_answer(
         "The context doesn't list available industrial lots.",
