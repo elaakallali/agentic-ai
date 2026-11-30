@@ -1,18 +1,38 @@
-# Dalila Platform
-
-> Assistante conversationnelle multilingue destinée à accompagner les investisseurs dans la recherche de foncier industriel et les démarches de l’Agence Foncière Industrielle (AFI) en Tunisie.
-
 <p align="center">
-  <img src="docs/assets/dalila-mascot.png" alt="Dalila, assistante virtuelle de l’AFI" width="280" />
+  <img src="docs/assets/dalila-mascot.png" alt="Dalila, assistante virtuelle de l’AFI" width="220" />
 </p>
 
-![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
-![Ollama](https://img.shields.io/badge/LLM-Gemma_3%3A1b_local-black)
-![Whisper](https://img.shields.io/badge/Voice-faster--whisper_base-4A90E2)
-![RDF](https://img.shields.io/badge/Knowledge_Graph-RDF%20%2F%20Fuseki-orange)
-![Tests](https://img.shields.io/badge/backend_tests-136_passed-brightgreen)
+<h1 align="center">Dalila Platform</h1>
+
+<p align="center">
+  <strong>Multilingual, source-grounded AI assistant for industrial land investment in Tunisia.</strong><br />
+  Dalila accompagne les investisseurs dans la recherche de foncier industriel et les démarches de l’Agence Foncière Industrielle (AFI), avec des réponses traçables et une IA locale open source.
+</p>
+
+<p align="center">
+  <a href="#fonctionnalités">Fonctionnalités</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#installation-locale-sous-windows">Installation</a> ·
+  <a href="#scénario-de-démonstration">Démonstration</a>
+</p>
+
+<p align="center">
+  <img alt="Angular 21" src="https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white" />
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white" />
+  <img alt="Local LLM" src="https://img.shields.io/badge/LLM-Gemma_3%3A1b_local-111827" />
+  <img alt="Whisper" src="https://img.shields.io/badge/Voice-faster--whisper_base-4A90E2" />
+  <img alt="RDF and Fuseki" src="https://img.shields.io/badge/Knowledge_Graph-RDF%20%2F%20Fuseki-F28C28" />
+  <img alt="136 backend tests" src="https://img.shields.io/badge/backend_tests-136_passed-22A06B" />
+</p>
+
+## Pourquoi Dalila ?
+
+| Multilingue | Fiable | Agentique | Local-first |
+|---|---|---|---|
+| Français, arabe, tunisien et Arabizi | Réponses sourcées, garde-fous et confirmation AFI | Détection d’intention, extraction de critères et outils spécialisés | Gemma, Whisper et recherche sémantique exécutables localement |
+
+> **Projet réalisé pendant le Hackathon AGENTIC AFI** — Angular, FastAPI, RAG documentaire, Knowledge Graph RDF/Fuseki, Ollama, Whisper et assistant documentaire Touhemi.
 
 ## Sommaire
 
